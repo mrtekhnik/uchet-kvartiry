@@ -3011,7 +3011,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.73";
+var APP_VERSION = "1.74";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4062,20 +4062,28 @@ document.getElementById("fitSel").addEventListener("change", function(){ prefs.f
 
 // ---------- клавиатура: прячем нижнюю панель, «Итого/Сохранить» остаются у нижнего края ----------
 (function(){
-  var baseH = window.innerHeight, focusTs = 0, guardT = null, noKb = 0, sawKb = false;
+  // Если приложение открыто во фрейме лаунчера (тот же сайт), клавиатура уменьшает только visualViewport ВЕРХНЕГО окна —
+  // внутри фрейма его не видно. Поэтому смотрим на верхнее окно и пересчитываем в координаты своего фрейма.
+  var host = window;
+  try{ if(window.top !== window){ void window.top.document; host = window.top; } }catch(e){ host = window; }
+  var baseH = host.innerHeight, focusTs = 0, guardT = null, noKb = 0, sawKb = false;
   var body = document.body;
   function isField(el){ return el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type!=="checkbox" && el.type!=="file"; }
   function isOpen(){ return body.classList.contains("kb-open"); }
   function setTabH(){ var t = document.querySelector("nav.tabbar"); if(t && !isOpen()) document.documentElement.style.setProperty("--tabh", t.offsetHeight+"px"); }
-  // клавиатура реально на экране? (высота окна заметно меньше обычной)
+  function frameTop(){ if(host===window) return 0; try{ return window.frameElement.getBoundingClientRect().top; }catch(e){ return 0; } }
+  // клавиатура реально на экране? (видимая высота заметно меньше обычной)
   function kbShown(){
-    var vv = window.visualViewport, h = window.innerHeight;
+    var vv = host.visualViewport, h = host.innerHeight;
     if(vv) h = Math.min(h, vv.height);   // offsetTop не прибавляем: при прокрутке к полю визуальная область сдвигается и «клавиатура» ложно пропадала
     return h < baseH - 120;
   }
   function setKbh(){
-    var vv = window.visualViewport, h = 0;
-    if(vv && isOpen()) h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    var vv = host.visualViewport, h = 0;
+    if(vv && isOpen()){
+      var bottom = vv.offsetTop + vv.height - frameTop();   // низ видимой области в координатах этого окна
+      h = Math.max(0, Math.round(window.innerHeight - bottom));
+    }
     document.documentElement.style.setProperty("--kbh", h+"px");
   }
   function stopGuard(){ clearInterval(guardT); guardT = null; }
@@ -4093,14 +4101,15 @@ document.getElementById("fitSel").addEventListener("change", function(){ prefs.f
     if(kbShown()){ sawKb = true; noKb = 0; }
     else if(sawKb && Date.now() - focusTs > 900){ if(++noKb >= 3) closeKb(true); }
   }
-  function onResize(){ if(!isOpen() && !isField(document.activeElement)) baseH = window.innerHeight; setTabH(); setKbh(); check(); }
+  function onResize(){ if(!isOpen() && !isField(document.activeElement)) baseH = host.innerHeight; setTabH(); setKbh(); check(); }
   window.addEventListener("resize", onResize);
-  if(window.visualViewport){ visualViewport.addEventListener("resize", onResize); visualViewport.addEventListener("scroll", setKbh); }
+  if(host!==window) host.addEventListener("resize", onResize);
+  if(host.visualViewport){ host.visualViewport.addEventListener("resize", onResize); host.visualViewport.addEventListener("scroll", setKbh); }
   setTabH();
   document.addEventListener("focusin", function(e){
     if(!isField(e.target) || !document.getElementById("tab-input").classList.contains("active")) return;
     if(!document.getElementById("inputCard").contains(e.target) && e.target.id!=="inputMonth") return;
-    if(!isOpen()) baseH = Math.max(baseH, window.innerHeight);
+    if(!isOpen()) baseH = Math.max(baseH, host.innerHeight);
     focusTs = Date.now(); noKb = 0; sawKb = false; body.classList.add("kb-open"); setKbh(); setTimeout(setKbh,300);
     if(!guardT) guardT = setInterval(check, 600);       // работает только пока поле в фокусе
     setTimeout(function(){ try{ e.target.scrollIntoView({block:"center", behavior:"smooth"}); }catch(_){} }, 250);
