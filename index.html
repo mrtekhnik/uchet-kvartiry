@@ -2361,6 +2361,7 @@ function renderInputTab_afterSave(){
   fitInputCard();
 }
 
+var monthYearFold = {};
 function renderMonthList(){
   var keys = monthKeys().slice().sort().reverse();
   var query = (document.getElementById("monthSearch").value || "").trim().toLowerCase();
@@ -2375,12 +2376,29 @@ function renderMonthList(){
     document.getElementById("monthList").innerHTML = '<div class="empty-state">Ничего не найдено по запросу «'+query+'».</div>';
     return;
   }
-  document.getElementById("monthList").innerHTML = keys.map(function(k){
+  var rowHtml = function(k){
     var m = data.monthly[k];
     var filled = hasAnyPayment(m);
     return '<div class="month-row'+(filled?"":" empty")+'" data-key="'+k+'">'+
       '<span class="m">'+k+'</span><span class="a">'+(filled? fmt(monthTotal(m)) : "нет данных")+'</span></div>';
+  };
+  // группировка по годам: раскрыт свежий год и год выбранного месяца; при поиске раскрыто всё
+  var years = [], byYear = {};
+  keys.forEach(function(k){ var y = k.slice(0,4); if(!byYear[y]){ byYear[y] = []; years.push(y); } byYear[y].push(k); });
+  var selY = (inputMonthEl.value||"").slice(0,4);
+  document.getElementById("monthList").innerHTML = years.map(function(y, i){
+    var folded = query ? false : (y in monthYearFold ? monthYearFold[y] : !(i===0 || y===selY));
+    var tot = byYear[y].reduce(function(a,k){ return a + monthTotal(data.monthly[k]); }, 0);
+    return '<div class="year-head'+(folded?" folded":"")+'" data-y="'+y+'"><span>'+y+'</span><span class="yh-sum">'+byYear[y].length+' мес. · '+fmtZ(tot)+'</span></div>'+
+      '<div class="year-grp'+(folded?" folded":"")+'">'+byYear[y].map(rowHtml).join("")+'</div>';
   }).join("");
+  document.querySelectorAll("#monthList .year-head").forEach(function(h){
+    h.addEventListener("click", function(){
+      var f = !h.classList.contains("folded");
+      h.classList.toggle("folded", f); h.nextElementSibling.classList.toggle("folded", f);
+      monthYearFold[h.getAttribute("data-y")] = f;
+    });
+  });
   document.querySelectorAll("#monthList .month-row").forEach(function(row){
     row.addEventListener("click", function(){
       var key = row.getAttribute("data-key");
@@ -3098,7 +3116,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.84";
+var APP_VERSION = "1.85";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
