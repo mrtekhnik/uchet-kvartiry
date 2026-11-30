@@ -383,7 +383,7 @@
   .gear-btn{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
   header.topbar{position:sticky;}
   /* полоска слева: приглушённая у несворачиваемых и свёрнутых карточек, тёмная — у раскрытых сворачиваемых */
-  .card:not(.reminder-card):not(.conflict-card){border-left:6px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:9px;}
+  .card:not(.reminder-card):not(.conflict-card){border-left:5px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:9px;}
   .card.fold-card:not(.folded):not(.reminder-card){border-left-color:var(--primary);}
   .fold-card .fold-head{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .fold-card .fold-head h2{margin:0 !important;}
@@ -403,7 +403,7 @@
   .lock-box #lockGo{height:52px;font-size:calc(17px * var(--fs));}
   .card-sub{font-size:calc(12px * var(--fs));color:var(--muted);margin-top:2px;font-weight:600;}
   .set-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:0 12px 2px;margin:8px 0;}
-  .set-card{border-left:6px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:8px;}
+  .set-card{border-left:5px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:8px;}
   .set-card:has(> .set-sec:not(.folded):not(.fixed)){border-left-color:var(--primary);}
   .set-card .set-sec{margin:0;padding:12px 0;}
   .set-card .set-grp{padding-bottom:10px;}
@@ -3019,7 +3019,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.80";
+var APP_VERSION = "1.81";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
