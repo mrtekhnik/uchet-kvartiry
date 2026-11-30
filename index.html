@@ -735,7 +735,7 @@
         <div class="service-block gas">
           <div class="stitle-row">
             <span class="stitle">🔥 Газ</span>
-            <span class="stitle-links"><span data-links="gas" style="display:contents"></span><button type="button" class="paid-chip" data-paid="gas" style="display:none"></button></span>
+            <span class="stitle-links"><span data-links="gas" style="display:contents"></span></span>
           </div>
           <div class="row2">
             <div class="field"><label>Показание, м³</label>
@@ -751,7 +751,7 @@
         <div class="service-block electro">
           <div class="stitle-row">
             <span class="stitle">⚡ Электро</span>
-            <span class="stitle-links"><span data-links="el" style="display:contents"></span><button type="button" class="paid-chip" data-paid="el" style="display:none"></button></span>
+            <span class="stitle-links"><span data-links="el" style="display:contents"></span></span>
           </div>
           <div class="row2">
             <div class="field"><label>Показание, кВт·ч</label>
@@ -766,7 +766,7 @@
         <div class="service-block water">
           <div class="stitle-row">
             <span class="stitle">💧 Вода</span>
-            <span class="stitle-links"><span data-links="water" style="display:contents"></span><button type="button" class="paid-chip" data-paid="water" style="display:none"></button></span>
+            <span class="stitle-links"><span data-links="water" style="display:contents"></span></span>
           </div>
           <div class="row2">
             <div class="field"><label>Показание, м³</label>
@@ -781,7 +781,7 @@
         <div class="service-block rent">
           <div class="stitle-row">
             <span class="stitle">🏢 Квартплата и доставка газа</span>
-            <span class="stitle-links"><span data-links="rent" style="display:contents"></span><button type="button" class="paid-chip" data-paid="rent" style="display:none"></button></span>
+            <span class="stitle-links"><span data-links="rent" style="display:contents"></span></span>
           </div>
           <div class="row2">
             <div class="field" style="margin-bottom:0"><label>Квартплата, грн</label>
@@ -793,7 +793,7 @@
         </div>
 
         <div class="save-block">
-        <div class="total-row"><span>Итого за месяц</span><span class="v" id="inputTotal">0 грн</span></div>
+        <div class="total-row"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Итого за месяц <button type="button" class="paid-chip" id="monthPaidBtn" style="display:none"></button></span><span class="v" id="inputTotal">0 грн</span></div>
         <div class="save-row">
           <button class="btn-danger-text" id="deleteMonthBtn" style="display:none">Удалить</button>
           <button class="btn-primary" id="saveMonthBtn">Сохранить месяц</button>
@@ -1183,7 +1183,7 @@ function persist(d){
 // каждой записи (data.mods) и ведётся журнал окончательных удалений.
 // ============================================================
 var SYNC_STATE_KEY = "utilityTrackerSync_v1";
-var MF = ["gasReading","gasPayment","deliveryPayment","elReading","elPayment","waterReading","waterPayment","rent","gasPaid","elPaid","waterPaid","rentPaid"];   // *Paid: 1 — оплачено, 0 — ждёт оплаты, пусто — не отслеживается
+var MF = ["gasReading","gasPayment","deliveryPayment","elReading","elPayment","waterReading","waterPayment","rent","monthPaid"];   // monthPaid: 1 — месяц оплачен, 0 — ждёт оплаты, пусто — не отслеживается
 function loadSyncState(){
   var s = {};
   try{ s = JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"{}") || {}; }catch(e){ s = {}; }
@@ -1978,6 +1978,7 @@ function allPaymentsFilled(m){
     return m[f]!=null && m[f]!=="";
   });
 }
+function monthFullLabel(key){ return MONTH_FULL[monthNum(key)-1].toLowerCase()+" "+yearOf(key); }
 function monthShortLabel(key){
   return MONTH_NAMES[monthNum(key)-1] + " " + yearOf(key);
 }
@@ -1989,8 +1990,8 @@ function renderReminders(){
   var prevKey = prevMonthKey(curKey);
   var mPrev = data.monthly[prevKey];
   var mCur = data.monthly[curKey];
-  var prevLabel = monthShortLabel(prevKey);
-  var curLabel = monthShortLabel(curKey);
+  var prevLabel = monthFullLabel(prevKey);
+  var curLabel = monthFullLabel(curKey);
   var lines = [];
 
   // Газ и электро — показания и оплата вносятся с 1-го числа ЗА ПРОШЛЫЙ месяц
@@ -2006,12 +2007,10 @@ function renderReminders(){
     lines.push("Не оплачено за "+prevLabel);
   }
 
-  // услуги, у которых внесена оплата, но нет отметки «оплачено» (только отмеченные как «ждёт оплаты»)
-  var NM = {gasPaid:["Газ","gasPayment"], elPaid:["Свет","elPayment"], waterPaid:["Вода","waterPayment"], rentPaid:["Квартплата","rent"]};
+  // месяцы, у которых внесена оплата, но нет отметки «оплачено» (только помеченные как «ждёт оплаты»)
   monthKeys().slice(-3).reverse().forEach(function(k){
-    var mm = data.monthly[k], parts = [];
-    Object.keys(NM).forEach(function(f){ if(mm[f]===0 && +mm[NM[f][1]]>0) parts.push(NM[f][0]+" "+fmt(mm[NM[f][1]])); });
-    if(parts.length) lines.push("Ждёт оплаты за "+monthShortLabel(k)+": "+parts.join(", "));
+    var mm = data.monthly[k];
+    if(mm.monthPaid===0 && monthTotal(mm)>0) lines.push("Ждёт оплаты за "+monthFullLabel(k)+": "+fmt(monthTotal(mm)));
   });
   // резервная копия: раз в 30 дней, если нет ни свежей копии, ни свежей синхронизации с GitHub
   try{
@@ -2091,7 +2090,7 @@ function renderMain(){
     return svcTotalsForMonth(m, qty);
   }
 
-  document.getElementById("svcSub").textContent = keysText(modeKeys(svcMode));
+  document.getElementById("svcSub").textContent = keysText(modeKeys(svcMode)) + ((svcMode==="month" && m && m.monthPaid===1) ? " · ✓ оплачено" : (svcMode==="month" && m && m.monthPaid===0 ? " · ○ ждёт оплаты" : ""));
   document.getElementById("donutSub").textContent = keysText(modeKeys(donutMode));
   var svcBars = svcForMode(svcMode);
   var maxSvc = Math.max.apply(null, svcBars.map(function(s){return s.val;}).concat([1]));
@@ -2121,8 +2120,7 @@ function renderMain(){
     var pct = Math.round(s.val/maxSvc*100);
     var qtyText = (s.qty!=null) ? '<span class="bl-qty">'+fmtNum(s.qty, s.unit)+'</span>' : '';
     var blank = (svcMode==="month" && SVC_PAY[i] && !fieldFilled(m, SVC_PAY[i]));
-    var PAID_KEY = ["gasPaid",null,"elPaid","waterPaid","rentPaid"][i];
-    var pmark = (svcMode==="month" && PAID_KEY && m) ? (m[PAID_KEY]===1 ? ' <span class="paid-mark ok" title="Оплачено">✓</span>' : (m[PAID_KEY]===0 ? ' <span class="paid-mark wait" title="Ждёт оплаты">○</span>' : "")) : "";      // не внесено — показываем «—», а не «0 грн»
+    var pmark = "";
     return '<div class="bar-item"><div class="bl-top"><span>'+s.name+'</span><span class="bl-right">'+qtyText+'<span class="bl-cost">'+(blank?"—":fmtZ(s.val))+pmark+'</span></span></div>'+
       '<div class="bl-track"><div class="bl-fill" style="width:'+pct+'%;background:'+s.color+'"></div></div>'+deltaHtml(s, i)+'</div>';
   }).join("");
@@ -2269,7 +2267,6 @@ document.getElementById("inputBackToPrevBtn").addEventListener("click", function
 });
 
 // сохранение месяца: общая функция (используется на вкладке «Ввод» и на Главной)
-var PAID_MAP = [["gasPayment","gasPaid","gas"],["elPayment","elPaid","el"],["waterPayment","waterPaid","water"],["rent","rentPaid","rent"]];
 function commitMonth(key, rec, afterFn){
   var existing = data.monthly[key];
   var had = hasAnyData(existing);
@@ -2284,11 +2281,9 @@ function commitMonth(key, rec, afterFn){
     var ok = confirm("Месяц "+key+" уже сохранён ("+fmt(monthTotal(existing))+"). Сохранить изменения показаний/оплат? После сохранения можно будет отменить.");
     if(!ok) return false;
   }
-  PAID_MAP.forEach(function(p){
-    var old = existing && existing[p[1]];
-    if(old===0 || old===1) rec[p[1]] = old;
-    else if(!had && rec[p[0]] > 0) rec[p[1]] = 0;      // новый месяц: внесённая оплата ждёт отметки «оплачено»
-  });
+  var oldPaid = existing && existing.monthPaid;
+  if(oldPaid===0 || oldPaid===1) rec.monthPaid = oldPaid;
+  else if(monthTotal(rec) > 0 && key >= prevMonthKey(prevMonthKey(todayMonthKey()))) rec.monthPaid = 0;   // свежий месяц с оплатой — ждёт отметки «оплачено»
   data.monthly[key] = rec;
   save();
   refreshYearOptions(); initTrendSelectors();
@@ -3116,7 +3111,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.86";
+var APP_VERSION = "1.87";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4124,29 +4119,23 @@ function legacyCopy(t){
   document.body.removeChild(ta);
 }
 
-// ---------- отметка «оплачено» по услугам ----------
+// ---------- отметка «оплачено» на месяц целиком ----------
 function renderPaidChips(){
-  var key = inputMonthEl.value, m = data.monthly[key] || {};
-  PAID_MAP.forEach(function(p){
-    var btn = document.querySelector('.paid-chip[data-paid="'+p[2]+'"]');
-    if(!btn) return;
-    var show = hasAnyData(m), st = m[p[1]];
-    btn.style.display = show ? "" : "none";
-    btn.classList.toggle("on", st===1);
-    btn.classList.toggle("wait", st===0);
-    btn.textContent = st===1 ? "✓ Оплачено" : (st===0 ? "○ Ждёт оплаты" : "○ Оплачено?");
-  });
+  var key = inputMonthEl.value, m = data.monthly[key];
+  var btn = document.getElementById("monthPaidBtn");
+  btn.style.display = hasAnyData(m) ? "" : "none";
+  var st = m ? m.monthPaid : null;
+  btn.classList.toggle("on", st===1);
+  btn.classList.toggle("wait", st===0);
+  btn.textContent = st===1 ? "✓ Оплачено" : (st===0 ? "○ Ждёт оплаты" : "○ Оплачено?");
 }
-document.querySelectorAll(".paid-chip").forEach(function(btn){
-  btn.addEventListener("click", function(){
-    var key = inputMonthEl.value, m = data.monthly[key];
-    var p = PAID_MAP.filter(function(x){ return x[2]===btn.getAttribute("data-paid"); })[0];
-    if(!m || !p) return;
-    if(!(+m[p[0]] > 0)){ toastMsg("Сначала внесите сумму оплаты и сохраните месяц"); var fe = document.getElementById(FORM_MAP[p[0]]); if(fe) fe.focus(); return; }
-    m[p[1]] = (m[p[1]]===1) ? 0 : 1;
-    save();
-    renderPaidChips(); renderMain();
-  });
+document.getElementById("monthPaidBtn").addEventListener("click", function(){
+  var key = inputMonthEl.value, m = data.monthly[key];
+  if(!m) return;
+  if(!(monthTotal(m) > 0)){ toastMsg("Сначала внесите суммы оплаты и сохраните месяц"); return; }
+  m.monthPaid = (m.monthPaid===1) ? 0 : 1;
+  save();
+  renderPaidChips(); renderMain();
 });
 var COPY_FIELDS = [["gas","gasReading"],["el","elReading"],["water","waterReading"],["pgas","gasPayment"],["pel","elPayment"],["pwater","waterPayment"],["prent","rent"],["pdel","deliveryPayment"]];
 function renderCopyChips(){
