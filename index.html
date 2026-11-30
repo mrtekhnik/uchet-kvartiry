@@ -93,7 +93,7 @@
     background:var(--primary-soft);border-radius:var(--radius-sm);
     padding:10px 12px;
   }
-  .kpi .label{font-size:calc(11px * var(--fs));color:var(--primary-ink);opacity:.8;margin-bottom:2px;}
+  .kpi .label{font-size:calc(12px * var(--fs));color:var(--primary-ink);opacity:.8;margin-bottom:2px;}
   .kpi .value{font-size:calc(19px * var(--fs));font-weight:700;color:var(--primary-ink);}
 
   .field{margin-bottom:12px;}
@@ -106,12 +106,12 @@
   .field input:focus, .field select:focus, .field textarea:focus{
     outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);
   }
-  .hint{font-size:calc(11.5px * var(--fs));color:var(--muted);margin-top:3px;}
+  .hint{font-size:calc(12.5px * var(--fs));color:var(--muted);margin-top:3px;}
   .hint.hint-warn{color:var(--danger);font-weight:700;}
   .hint.hint-auto{color:var(--accent-ink);}
   .field-label-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
   .field-label-row label{margin-bottom:0;}
-  .prev-badge{font-size:calc(11px * var(--fs));color:var(--muted);background:var(--bg);border-radius:6px;padding:2px 7px;white-space:nowrap;}
+  .prev-badge{font-size:calc(12px * var(--fs));color:var(--muted);background:var(--bg);border-radius:6px;padding:2px 7px;white-space:nowrap;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
   .service-block{border-left:3px solid var(--line);padding-left:10px;margin-bottom:14px;}
@@ -124,7 +124,7 @@
   .service-block .stitle-row .stitle{margin-bottom:0;}
   .service-block .stitle-links{display:flex;gap:6px;flex-wrap:wrap;}
   .link-chip{
-    font-size:calc(10.5px * var(--fs));font-weight:700;background:var(--primary-soft);color:var(--primary-ink);
+    font-size:calc(11.5px * var(--fs));font-weight:700;background:var(--primary-soft);color:var(--primary-ink);
     padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap;
   }
   .link-chip:active{background:var(--primary);color:#fff;}
@@ -147,7 +147,15 @@
     display:flex;justify-content:space-between;align-items:baseline;
     padding:10px 2px 2px;font-weight:700;font-size:calc(16px * var(--fs));border-top:1px dashed var(--line);margin-top:4px;
   }
-  .total-row span.v{color:var(--primary-ink);}
+  .total-row span.v{color:var(--primary-ink);white-space:nowrap;margin-left:10px;}
+  .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:10px;}
+  .card-head > .seg{margin-left:auto;}
+  .card-head > .seg .seg-btn{padding:6px 10px;}
+  .year-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;margin-top:4px;border-bottom:2px solid var(--line);font-weight:800;cursor:pointer;}
+  .year-head .yh-sum{font-weight:700;color:var(--muted);font-size:calc(12.5px * var(--fs));white-space:nowrap;}
+  .year-head .yh-sum::after{content:" ▾";}
+  .year-head.folded .yh-sum::after{content:" ▸";}
+  .year-grp.folded{display:none;}
 
   .month-list{margin-top:4px;}
   .month-row{
@@ -162,16 +170,16 @@
   .bar-list .bar-item{margin-bottom:10px;}
   .bar-list .bar-item .bl-top{display:flex;justify-content:space-between;font-size:calc(13px * var(--fs));margin-bottom:4px;}
   .bar-list .bar-item .bl-right{display:flex;align-items:baseline;gap:14px;}
-  .bar-list .bar-item .bl-qty{color:var(--muted);font-weight:600;font-size:calc(11.5px * var(--fs));}
+  .bar-list .bar-item .bl-qty{color:var(--muted);font-weight:600;font-size:calc(12.5px * var(--fs));}
   .bar-list .bar-item .bl-cost{font-weight:700;}
-  .bar-list .bar-item .bl-delta{font-size:calc(11px * var(--fs));color:var(--muted);font-weight:600;margin-top:3px;}
+  .bar-list .bar-item .bl-delta{font-size:calc(12px * var(--fs));color:var(--muted);font-weight:600;margin-top:3px;}
   .bar-list .bar-item .bl-delta .up{color:var(--danger);font-weight:700;}
   .bar-list .bar-item .bl-delta .down{color:#2e8b57;font-weight:700;}
   .bar-list .bar-item .bl-track{background:var(--bg);border-radius:6px;height:10px;overflow:hidden;}
   .bar-list .bar-item .bl-fill{height:100%;border-radius:6px;}
 
   .yearchart{display:flex;gap:6px;}
-  .yaxis{display:flex;flex-direction:column;justify-content:space-between;height:110px;margin-top:28px;font-size:calc(10px * var(--fs));font-weight:700;color:var(--muted);text-align:right;flex:none;width:26px;}
+  .yaxis{display:flex;flex-direction:column;justify-content:space-between;height:110px;margin-top:28px;font-size:calc(11px * var(--fs));font-weight:700;color:var(--muted);text-align:right;flex:none;width:26px;}
   .ybars-wrap{flex:1;min-width:0;overflow-x:auto;}
   .yearbars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:28px;border-bottom:1px solid var(--line);}
   .yearbars .yb-slot{flex:1 0 22px;width:22px;display:flex;align-items:flex-end;gap:2px;height:100%;min-width:22px;position:relative;}
@@ -223,7 +231,7 @@
   .legend.trend-legend .li{margin-bottom:0;}
   .yearlabels{display:flex;gap:3px;margin-top:4px;}
   .yearlabels span{flex:1 0 22px;width:22px;min-width:22px;text-align:center;font-size:calc(9.5px * var(--fs));font-weight:700;color:var(--muted);}
-  .scroll-hint{font-size:calc(10.5px * var(--fs));color:var(--muted);text-align:right;margin-top:2px;font-style:italic;}
+  .scroll-hint{font-size:calc(11.5px * var(--fs));color:var(--muted);text-align:right;margin-top:2px;font-style:italic;}
 
   .seg{display:flex;background:var(--bg);border-radius:999px;padding:2px;flex:none;}
   .seg-btn{padding:6px 12px;border-radius:999px;font-size:calc(12px * var(--fs));font-weight:700;color:var(--muted);background:none;}
@@ -260,7 +268,7 @@
   .expense-row:last-child{border-bottom:none;}
   .expense-row .info{font-size:calc(13.5px * var(--fs));}
   .expense-row .cat{font-weight:700;}
-  .expense-row .date{color:var(--muted);font-size:calc(11.5px * var(--fs));}
+  .expense-row .date{color:var(--muted);font-size:calc(12.5px * var(--fs));}
   .expense-row .amt{font-weight:700;white-space:nowrap;margin-left:10px;}
 
   .event-row{padding:10px 2px;border-bottom:1px solid var(--line);font-size:calc(13.5px * var(--fs));}
@@ -302,7 +310,7 @@
     box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0;
   }
   .to-top-btn.show{display:flex;}
-  .app-footer{font-size:calc(11.5px * var(--fs));color:var(--muted);text-align:center;line-height:1.6;padding:6px 8px 14px;}
+  .app-footer{font-size:calc(12.5px * var(--fs));color:var(--muted);text-align:center;line-height:1.6;padding:6px 8px 14px;}
   .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-start;justify-content:center;}
   .sheet-bg.show{display:flex;}
   #settingsSheetBg{bottom:var(--tabh,56px);}
@@ -312,10 +320,10 @@
   .sheet h3{margin:0 0 2px;font-size:calc(19px * (1 + (var(--fs) - 1) * .4));}
   .sheet .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:2px;}
   .sheet .sg input{padding:8px 10px;font-size:calc(16px * var(--fs));border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--ink);}
-  .sheet .sg label{font-size:calc(11.5px * var(--fs));color:var(--muted);display:block;margin-bottom:2px;}
+  .sheet .sg label{font-size:calc(12.5px * var(--fs));color:var(--muted);display:block;margin-bottom:2px;}
   .sheet .sg input{width:100%;box-sizing:border-box;}
   .sheet .svc-t{font-size:calc(13px * var(--fs));font-weight:700;margin:6px 0 2px;}
-  .sheet .warnline{font-size:calc(11.5px * var(--fs));color:var(--danger);min-height:0;margin-bottom:2px;}
+  .sheet .warnline{font-size:calc(12.5px * var(--fs));color:var(--danger);min-height:0;margin-bottom:2px;}
   .compact-card{padding:10px 12px;}
   .compact-card .field{margin-bottom:4px;}
   .compact-card .field input{padding:8px 10px;}
@@ -371,7 +379,7 @@
   .cf-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .cf-col{background:var(--bg);border-radius:10px;padding:8px;font-size:calc(12px * var(--fs));line-height:1.45;}
   .cf-col h4{margin:0 0 4px;font-size:calc(12px * var(--fs));}
-  .cf-col .cf-time{color:var(--muted);font-size:calc(11px * var(--fs));margin-bottom:4px;}
+  .cf-col .cf-time{color:var(--muted);font-size:calc(12px * var(--fs));margin-bottom:4px;}
   .cf-col button{width:100%;margin-top:8px;padding:9px 4px;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;font-size:calc(12.5px * var(--fs));}
   .cf-diff{font-weight:700;color:var(--danger);}
   .pref-hidden{display:none !important;}
@@ -445,10 +453,10 @@
   .kpi-line b{color:var(--ink);font-size:calc(14px * var(--fs));white-space:nowrap;}
   .period-row2{grid-template-columns:3fr 2fr;}
   .period-row2 input[type=month], .period-row2 select{padding-left:10px;padding-right:6px;}
-    .copy-title{font-size:calc(11.5px * var(--fs));color:var(--muted);margin-bottom:6px;}
+    .copy-title{font-size:calc(12.5px * var(--fs));color:var(--muted);margin-bottom:6px;}
   .copy-row{display:flex;gap:8px;flex-wrap:wrap;}
   .copy-chip{flex:1 1 90px;background:var(--primary-soft);color:var(--primary-ink);border-radius:10px;padding:8px 6px;font-weight:700;font-size:calc(14px * var(--fs));text-align:center;}
-  .copy-chip small{display:block;font-weight:600;font-size:calc(10.5px * var(--fs));opacity:.75;}
+  .copy-chip small{display:block;font-weight:600;font-size:calc(11.5px * var(--fs));opacity:.75;}
   .copy-chip.done{background:var(--primary);color:#fff;}
   .inp-wrap{position:relative;}
   .inp-wrap input{padding-right:40px !important;}
@@ -460,7 +468,7 @@
   .compact-card .service-block{margin-bottom:6px;}
   .compact-card .service-block .stitle-row{margin-bottom:2px;}
   .compact-card .total-row{padding-top:6px;margin-top:2px;}
-  .compact-card .field label{margin-bottom:2px;font-size:calc(11.5px * var(--fs));}
+  .compact-card .field label{margin-bottom:2px;font-size:calc(12.5px * var(--fs));}
   .compact-card .field input{padding:7px 10px;}
   .save-block{position:sticky;bottom:calc(var(--tabh,56px) + var(--kbh,0px));background:var(--surface);z-index:5;padding-bottom:2px;}
   #inputCard input{scroll-margin-bottom:110px;}
@@ -470,7 +478,7 @@
   .subtle-btn-row{display:flex;gap:8px;margin-top:6px;}
 
   h3.sub{font-size:calc(13px * var(--fs));font-weight:700;color:var(--ink);margin:14px 0 8px;}
-  .info-note{font-size:calc(11.5px * var(--fs));color:var(--muted);margin-top:-4px;margin-bottom:10px;line-height:1.4;}
+  .info-note{font-size:calc(12.5px * var(--fs));color:var(--muted);margin-top:-4px;margin-bottom:10px;line-height:1.4;}
   .info-head-row{display:none;}
   .info-view-row{padding:8px 0;border-bottom:1px solid var(--line);}
   .info-view-row:last-child{border-bottom:0;}
@@ -501,7 +509,7 @@
   .info-row textarea[data-info-value]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
   .link-edit{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px;background:var(--bg);}
   .link-edit .le-top{display:flex;gap:6px;align-items:center;margin-bottom:8px;}
-  .link-edit .le-lab{display:block;font-size:calc(11px * var(--fs));color:var(--muted);font-weight:600;margin:0 0 3px 2px;}
+  .link-edit .le-lab{display:block;font-size:calc(12px * var(--fs));color:var(--muted);font-weight:600;margin:0 0 3px 2px;}
   .link-edit input, .link-edit select, .link-edit textarea{
     display:block;width:100%;box-sizing:border-box;margin:0 0 8px;font-family:inherit;font-size:calc(13.5px * var(--fs));
     padding:9px 10px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--input-bg);color:var(--ink);
@@ -609,7 +617,7 @@
       </div>
 
       <div data-card="services" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="card-head">
           <div><h2 style="margin:0">Основные услуги</h2><div class="card-sub" id="svcSub"></div></div>
           <div class="seg" id="segSvc">
             <button class="seg-btn active" data-mode="month">Месяц</button>
@@ -622,7 +630,7 @@
       </div>
 
       <div data-card="trend" class="card" style="padding-left:8px;padding-right:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:0 6px;margin-bottom:8px">
+        <div class="card-head" style="padding:0 6px;margin-bottom:8px">
           <div><h2 style="margin:0;padding:0">Динамика по месяцам</h2><div class="card-sub" id="trendSub"></div></div>
           <div class="seg" id="segTrend">
             <button class="seg-btn active" data-mode="year">Год</button>
@@ -673,7 +681,7 @@
       </div>
 
       <div data-card="structure" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="card-head">
           <div><h2 style="margin:0">Структура расходов</h2><div class="card-sub" id="donutSub"></div></div>
           <div class="seg" id="segDonut">
             <button class="seg-btn active" data-mode="month">Месяц</button>
@@ -1095,6 +1103,7 @@ function fmt(n){
   n = Math.round(n||0);
   return n.toLocaleString("ru-RU") + " грн";
 }
+function fmtZ(n){ return Math.round(n||0) ? fmt(n) : "—"; }   // ноль и пустота показываются одинаково — «—»
 function fmtNum(n, unit){
   n = Math.round((n||0)*10)/10;
   return n.toLocaleString("ru-RU") + (unit? " "+unit : "");
@@ -2026,25 +2035,25 @@ function renderMain(){
   var m = data.monthly[mKey];
 
   var noData = !hasMonthData(m);
-  document.getElementById("kpiMonth").textContent = noData ? "—" : fmt(monthTotal(m));
+  document.getElementById("kpiMonth").textContent = noData ? "—" : fmtZ(monthTotal(m));
   var yearTotal = monthKeys().filter(function(k){return yearOf(k)===yKey;})
     .reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0);
-  document.getElementById("kpiYear").textContent = fmt(yearTotal);
+  document.getElementById("kpiYear").textContent = fmtZ(yearTotal);
 
   var rangeKeys = monthRange(document.getElementById("mainRangeStart").value, document.getElementById("mainRangeEnd").value);
   var rangeTotal = rangeKeys.reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0);
-  document.getElementById("kpiRange").textContent = fmt(rangeTotal);
+  document.getElementById("kpiRange").textContent = fmtZ(rangeTotal);
 
   var filledInRange = rangeKeys.filter(function(k){return hasAnyPayment(data.monthly[k]);});
   var avgRange = filledInRange.length? filledInRange.reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0)/filledInRange.length : 0;
-  document.getElementById("kpiAvgRange").textContent = fmt(avgRange);
+  document.getElementById("kpiAvgRange").textContent = fmtZ(avgRange);
 
   var filled = monthKeys().filter(function(k){return hasAnyPayment(data.monthly[k]);});
   var avg = filled.length? filled.reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0)/filled.length : 0;
-  document.getElementById("kpiAvg").textContent = fmt(avg);
+  document.getElementById("kpiAvg").textContent = fmtZ(avg);
 
   var total = monthKeys().reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0);
-  document.getElementById("kpiTotal").textContent = fmt(total);
+  document.getElementById("kpiTotal").textContent = fmtZ(total);
 
   function svcForMode(mode){
     if(mode==="year") return svcTotalsForYear(yKey);
@@ -2087,7 +2096,7 @@ function renderMain(){
     var pct = Math.round(s.val/maxSvc*100);
     var qtyText = (s.qty!=null) ? '<span class="bl-qty">'+fmtNum(s.qty, s.unit)+'</span>' : '';
     var blank = (svcMode==="month" && SVC_PAY[i] && !fieldFilled(m, SVC_PAY[i]));      // не внесено — показываем «—», а не «0 грн»
-    return '<div class="bar-item"><div class="bl-top"><span>'+s.name+'</span><span class="bl-right">'+qtyText+'<span class="bl-cost">'+(blank?"—":fmt(s.val))+'</span></span></div>'+
+    return '<div class="bar-item"><div class="bl-top"><span>'+s.name+'</span><span class="bl-right">'+qtyText+'<span class="bl-cost">'+(blank?"—":fmtZ(s.val))+'</span></span></div>'+
       '<div class="bl-track"><div class="bl-fill" style="width:'+pct+'%;background:'+s.color+'"></div></div>'+deltaHtml(s, i)+'</div>';
   }).join("");
 
@@ -2108,15 +2117,15 @@ function renderMain(){
   if(donutEmpty){ document.getElementById("legendMonth").innerHTML = emptyMsg(); }
   else document.getElementById("legendMonth").innerHTML = svc.map(function(s){
     var pct = sum>1? Math.round(s.val/sum*100) : 0;
-    return '<div class="li"><span class="dot" style="background:'+s.color+'"></span>'+s.name+'<span class="pct">'+pct+'%</span></div>';
+    return '<div class="li"><span class="dot" style="background:'+s.color+'"></span>'+s.name+'<span class="pct">'+(s.val? pct+'%' : '—')+'</span></div>';
   }).join("");
 
   // Динамика по месяцам (показатель + сравнение периодов) — отдельная функция
   renderTrendChart();
 
-  document.getElementById("kpiExtraMonth").textContent = fmt(extraForMonth(mKey));
-  document.getElementById("kpiExtraYear").textContent = fmt(extraForYear(yKey));
-  document.getElementById("kpiGrandMonth").textContent = fmt(monthTotal(m)+extraForMonth(mKey));
+  document.getElementById("kpiExtraMonth").textContent = fmtZ(extraForMonth(mKey));
+  document.getElementById("kpiExtraYear").textContent = fmtZ(extraForYear(yKey));
+  document.getElementById("kpiGrandMonth").textContent = fmtZ(monthTotal(m)+extraForMonth(mKey));
 }
 
 // ============================================================
@@ -2494,7 +2503,7 @@ function renderExtraCatBars(){
   }
   listEl.innerHTML = Object.keys(totals).map(function(c){
     var pct = Math.round(totals[c]/max*100);
-    return '<div class="bar-item"><div class="bl-top"><span>'+c+'</span><span>'+fmt(totals[c])+'</span></div>'+
+    return '<div class="bar-item"><div class="bl-top"><span>'+c+'</span><span>'+fmtZ(totals[c])+'</span></div>'+
       '<div class="bl-track"><div class="bl-fill" style="width:'+pct+'%;background:var(--accent)"></div></div></div>';
   }).join("");
 }
@@ -2507,6 +2516,7 @@ function renderExtraFilterCategory(){
   if(data.categories.indexOf(current)>-1) sel.value = current;
 }
 
+var extraYearFold = {};
 function renderExtraList(){
   var items = data.extra.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
   var query = (document.getElementById("extraSearch").value || "").trim().toLowerCase();
@@ -2529,12 +2539,29 @@ function renderExtraList(){
     document.getElementById("extraList").innerHTML = '<div class="empty-state">Ничего не найдено.</div>';
     return;
   }
-  document.getElementById("extraList").innerHTML = items.map(function(e){
+  var rowHtml = function(e){
     return '<div class="expense-row" data-id="'+e.id+'">'+
       '<div class="info"><div class="cat">'+e.category+'</div><div class="date">'+e.date+(e.note? " · "+e.note : "")+'</div></div>'+
       '<div style="display:flex;align-items:center;gap:8px"><span class="amt">'+fmt(e.amount)+'</span>'+
       '<button class="btn-danger-text" data-del="'+e.id+'">✕</button></div></div>';
+  };
+  // группировка по годам: свежий год раскрыт, остальные свёрнуты; при поиске/фильтре раскрыто всё
+  var years = [], byYear = {};
+  items.forEach(function(e){ var y = (e.date||"").slice(0,4); if(!byYear[y]){ byYear[y] = []; years.push(y); } byYear[y].push(e); });
+  var searching = !!(query || catFilter);
+  document.getElementById("extraList").innerHTML = years.map(function(y, i){
+    var folded = searching ? false : (y in extraYearFold ? extraYearFold[y] : i > 0);
+    var tot = byYear[y].reduce(function(a,e){ return a + (+e.amount||0); }, 0);
+    return '<div class="year-head'+(folded?" folded":"")+'" data-y="'+y+'"><span>'+y+'</span><span class="yh-sum">'+byYear[y].length+' · '+fmt(tot)+'</span></div>'+
+      '<div class="year-grp'+(folded?" folded":"")+'">'+byYear[y].map(rowHtml).join("")+'</div>';
   }).join("");
+  document.querySelectorAll("#extraList .year-head").forEach(function(h){
+    h.addEventListener("click", function(){
+      var f = !h.classList.contains("folded");
+      h.classList.toggle("folded", f); h.nextElementSibling.classList.toggle("folded", f);
+      extraYearFold[h.getAttribute("data-y")] = f;
+    });
+  });
   document.querySelectorAll("#extraList .expense-row").forEach(function(row){
     row.addEventListener("click", function(ev){
       if(ev.target.closest("[data-del]")) return;
@@ -3034,7 +3061,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.82";
+var APP_VERSION = "1.83";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
