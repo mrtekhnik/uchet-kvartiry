@@ -1241,6 +1241,10 @@ initTrack();
 
 // ---------- helpers ----------
 function monthKeys(){ return Object.keys(data.monthly).sort(); }
+// «есть данные»: внесено хотя бы одно из полей месяца (доп. расходы не учитываются)
+var MONTH_FIELDS = ["gasReading","gasPayment","deliveryPayment","elReading","elPayment","waterReading","waterPayment","rent"];
+function fieldFilled(m, f){ return !!m && m[f]!=null && m[f]!==""; }
+function hasMonthData(m){ return !!m && MONTH_FIELDS.some(function(f){ return fieldFilled(m, f); }); }
 function prevMonthKey(key){
   // Pure integer arithmetic — no Date/toISOString(), which converts through
   // UTC and silently shifts the month by one in timezones ahead of UTC
@@ -1353,6 +1357,10 @@ function defaultLatestMonth(){
 
 function initMainSelectors(){
   mainMonthEl.value = defaultMonthByDate();
+  if(!hasMonthData(data.monthly[mainMonthEl.value])){      // за этот месяц ничего нет — открываем последний месяц с данными
+    var withData = monthKeys().filter(function(k){ return hasMonthData(data.monthly[k]); });
+    if(withData.length) mainMonthEl.value = withData[withData.length-1];
+  }
   var years = {};
   monthKeys().forEach(function(k){ years[yearOf(k)] = true; });
   var curYear = new Date().getFullYear();
@@ -2017,7 +2025,8 @@ function renderMain(){
   var yKey = mainYearEl.value;
   var m = data.monthly[mKey];
 
-  document.getElementById("kpiMonth").textContent = fmt(monthTotal(m));
+  var noData = !hasMonthData(m);
+  document.getElementById("kpiMonth").textContent = noData ? "—" : fmt(monthTotal(m));
   var yearTotal = monthKeys().filter(function(k){return yearOf(k)===yKey;})
     .reduce(function(s,k){return s+monthTotal(data.monthly[k]);},0);
   document.getElementById("kpiYear").textContent = fmt(yearTotal);
@@ -2072,10 +2081,13 @@ function renderMain(){
     if(!parts.length) return "";
     return '<div class="bl-delta">к прошлому месяцу: '+parts.join(" · ")+'</div>';
   }
-  document.getElementById("svcMonthBars").innerHTML = svcBars.map(function(s, i){
+  var SVC_PAY = ["gasPayment","deliveryPayment","elPayment","waterPayment","rent"];   // порядок как в svcTotalsForMonth
+  var emptyMsg = function(){ var t = keysText(modeKeys("month")); return '<div class="empty-state">За '+t.charAt(0).toLowerCase()+t.slice(1)+' данных пока нет</div>'; };
+  document.getElementById("svcMonthBars").innerHTML = (svcMode==="month" && noData) ? emptyMsg() : svcBars.map(function(s, i){
     var pct = Math.round(s.val/maxSvc*100);
     var qtyText = (s.qty!=null) ? '<span class="bl-qty">'+fmtNum(s.qty, s.unit)+'</span>' : '';
-    return '<div class="bar-item"><div class="bl-top"><span>'+s.name+'</span><span class="bl-right">'+qtyText+'<span class="bl-cost">'+fmt(s.val)+'</span></span></div>'+
+    var blank = (svcMode==="month" && SVC_PAY[i] && !fieldFilled(m, SVC_PAY[i]));      // не внесено — показываем «—», а не «0 грн»
+    return '<div class="bar-item"><div class="bl-top"><span>'+s.name+'</span><span class="bl-right">'+qtyText+'<span class="bl-cost">'+(blank?"—":fmt(s.val))+'</span></span></div>'+
       '<div class="bl-track"><div class="bl-fill" style="width:'+pct+'%;background:'+s.color+'"></div></div>'+deltaHtml(s, i)+'</div>';
   }).join("");
 
@@ -2091,7 +2103,10 @@ function renderMain(){
     sum>1 ? "conic-gradient(" + stops + ")" : "var(--line)";
   document.getElementById("donutMonth").style.setProperty("mask","radial-gradient(circle, transparent 42%, black 43%)");
   document.getElementById("donutMonth").style.setProperty("-webkit-mask","radial-gradient(circle, transparent 42%, black 43%)");
-  document.getElementById("legendMonth").innerHTML = svc.map(function(s){
+  var donutEmpty = (donutMode==="month" && noData);
+  document.getElementById("donutMonth").style.display = donutEmpty ? "none" : "";
+  if(donutEmpty){ document.getElementById("legendMonth").innerHTML = emptyMsg(); }
+  else document.getElementById("legendMonth").innerHTML = svc.map(function(s){
     var pct = sum>1? Math.round(s.val/sum*100) : 0;
     return '<div class="li"><span class="dot" style="background:'+s.color+'"></span>'+s.name+'<span class="pct">'+pct+'%</span></div>';
   }).join("");
@@ -3019,7 +3034,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.81";
+var APP_VERSION = "1.82";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
