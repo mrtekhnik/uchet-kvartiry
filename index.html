@@ -367,8 +367,10 @@
   }
   .month-btns .btn-secondary{padding:6px 10px;font-size:calc(12px * var(--fs));white-space:nowrap;}
   .month-row-top .field input{padding:8px 10px;}
-  .sync-btn{position:relative;flex:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
-  .sync-btn.dirty::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#F5C518;border:2px solid var(--primary);}
+  .sync-btn,.gear-btn{position:relative;flex:none;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:calc(18px * var(--fs));line-height:1;}
+  .sync-btn svg,.gear-btn svg{display:block;}
+  header.topbar{gap:6px;}
+  .sync-btn.dirty::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#F5C518;border:2px solid var(--primary);}
     .undo-hdr b{font-size:calc(10px * var(--fs));margin-left:2px;vertical-align:top;}
   .sync-btn.spin{animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
@@ -396,7 +398,6 @@
     box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:calc(13px * var(--fs));}
   .update-banner button{background:#fff;color:var(--primary-ink);font-weight:700;border-radius:8px;padding:8px 14px;flex:none;}
   .update-banner .ub-close{background:none;color:#ffffffaa;padding:8px 6px;font-weight:400;}
-  .gear-btn{position:relative;flex:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
   header.topbar{position:sticky;}
   /* полоска слева: приглушённая у несворачиваемых и свёрнутых карточек, тёмная — у раскрытых сворачиваемых */
   .card:not(.reminder-card):not(.conflict-card){border-left:5px solid color-mix(in srgb, var(--primary) 34%, var(--surface));padding-left:9px;}
@@ -448,6 +449,13 @@
   .bg-custom-row .btn-chip{flex:none;}
   .font-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
   .font-seg.con-seg{grid-template-columns:repeat(3,1fr);}
+  .font-seg.sh-seg{grid-template-columns:repeat(4,1fr);}
+  .rgb-row{display:flex;align-items:center;gap:6px;margin-top:10px;}
+  .rgb-row label{display:flex;align-items:center;gap:4px;font-weight:700;font-size:calc(13px * var(--fs));color:var(--muted);}
+  .rgb-row input{width:100%;min-width:0;padding:8px 6px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--ink);font-family:inherit;}
+  .rgb-row{flex-wrap:wrap;}
+  .rgb-row label{flex:1 1 0;}
+  .rgb-row .hex{flex:1 1 100%;}
   .font-seg.head-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg button{border:2px solid var(--line);border-radius:10px;padding:8px 2px;background:var(--surface);color:var(--ink);font-weight:700;}
   .font-seg button.active{border-color:var(--primary);background:var(--primary-soft);}
@@ -544,8 +552,8 @@
   <header class="topbar">
     <div class="brand">🏠 Учёт квартиры</div>
     <button class="sync-btn undo-hdr" id="undoHdrBtn" title="Отменить последнее изменение" aria-label="Отменить" style="display:none">↶<b></b></button>
-    <button class="sync-btn" id="syncBtn" title="Синхронизировать" aria-label="Синхронизировать">⟳</button>
-    <button class="gear-btn" id="gearBtn" title="Вид и настройки" aria-label="Вид и настройки">⚙</button>
+    <button class="sync-btn" id="syncBtn" title="Синхронизировать" aria-label="Синхронизировать"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></button>
+    <button class="gear-btn" id="gearBtn" title="Вид и настройки" aria-label="Вид и настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
   <main>
@@ -993,10 +1001,13 @@
       <div class="set-sec">Задний фон</div>
       <div class="bg-grid" id="bgGrid"></div>
       <div class="bg-custom-row"><span>Свой цвет</span><input type="color" id="bgCustom" title="Свой цвет"><button type="button" class="btn-chip" id="bgReset">Сбросить</button></div>
+      <div class="rgb-row"><label>R<input type="number" id="bgR" min="0" max="255" inputmode="numeric"></label><label>G<input type="number" id="bgG" min="0" max="255" inputmode="numeric"></label><label>B<input type="number" id="bgB" min="0" max="255" inputmode="numeric"></label><label class="hex">#<input type="text" id="bgHex" autocapitalize="characters" spellcheck="false"></label></div>
       <div class="set-sec">Контраст текста</div>
       <div class="font-seg con-seg" id="tconSeg"></div>
       <div class="set-sec">Контраст окон</div>
       <div class="font-seg con-seg" id="wconSeg"></div>
+      <div class="set-sec">Тени окон</div>
+      <div class="font-seg sh-seg" id="shSeg"></div>
       <div class="set-sec">Размер шрифта</div>
       <div class="font-seg" id="fontSeg"></div>
       <div class="set-sec">Размер заголовков</div>
@@ -3120,7 +3131,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.88";
+var APP_VERSION = "1.89";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3417,7 +3428,9 @@ if(window.ResizeObserver){
   Array.prototype.forEach.call(document.getElementById("tab-main").children, function(c){ _ro.observe(c); });
 }
 
-var CON_LEVELS = ["Обычный","Чуть выше","Высокий"];
+var CON_LEVELS = ["Обычный","Чуть выше","Средний","Выше","Высокий"];
+var SHADOW_LEVELS = ["Нет","Лёгкие","Средние","Сильные"];
+var SHADOWS = ["", "0 1px 3px rgba(0,0,0,.10)", "0 2px 8px rgba(0,0,0,.16)", "0 4px 14px rgba(0,0,0,.26)"];
 function mixHex(a, b, t){
   function p(h){ h = String(h).trim().replace("#",""); if(h.length===3) h = h.replace(/./g,"$&$&"); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }); }
   var x = p(a), y = p(b);
@@ -3428,14 +3441,15 @@ function applyContrast(root, dark){
   var cs = getComputedStyle(root);
   var to = dark ? "#ffffff" : "#000000";
   if(tc){
-    root.style.setProperty("--ink", mixHex(cs.getPropertyValue("--ink"), to, [0,.35,.7][tc]));
-    root.style.setProperty("--muted", mixHex(cs.getPropertyValue("--muted"), to, [0,.35,.7][tc]));
+    root.style.setProperty("--ink", mixHex(cs.getPropertyValue("--ink"), to, [0,.15,.3,.5,.7][tc]));
+    root.style.setProperty("--muted", mixHex(cs.getPropertyValue("--muted"), to, [0,.15,.3,.5,.7][tc]));
   }
   if(wc){
     var ink = cs.getPropertyValue("--ink");
-    root.style.setProperty("--line", mixHex(cs.getPropertyValue("--line"), ink, [0,.3,.55][wc]));
-    root.style.setProperty("--card-shadow", wc===1 ? "0 1px 3px rgba(0,0,0,.12)" : "0 2px 6px rgba(0,0,0,.2)");
-  } else root.style.removeProperty("--card-shadow");
+    root.style.setProperty("--line", mixHex(cs.getPropertyValue("--line"), ink, [0,.15,.3,.45,.6][wc]));
+  }
+  var sh = prefs.shadow||0;
+  if(sh) root.style.setProperty("--card-shadow", SHADOWS[sh]); else root.style.removeProperty("--card-shadow");
 }
 function applyPrefs(){
   var root = document.documentElement;
@@ -3505,6 +3519,35 @@ function renderSettings(){
   document.getElementById("bgGrid").innerHTML = bgHtml;
   document.getElementById("bgCustom").value = prefs.bg || th.vars["--bg"] || "#F3F6F5";
   document.getElementById("bgReset").onclick = function(){ prefs.bg = ""; savePrefs(); applyPrefs(); renderSettings(); };
+  var shEl = document.getElementById("shSeg");
+  shEl.innerHTML = SHADOW_LEVELS.map(function(n, i){ return '<button class="'+((prefs.shadow||0)===i?"active":"")+'" data-i="'+i+'">'+n+'</button>'; }).join("");
+  shEl.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ prefs.shadow = parseInt(b.getAttribute("data-i"),10); savePrefs(); applyPrefs(); renderSettings(); });
+  });
+  var curBg = (prefs.bg || th.vars["--bg"] || "#F3F6F5").replace("#","");
+  if(curBg.length===3) curBg = curBg.replace(/./g,"$&$&");
+  function setRgbFields(hex, force){
+    hex = hex.replace("#","");
+    ["R","G","B"].forEach(function(c,i){ var el = document.getElementById("bg"+c); if(force || document.activeElement!==el) el.value = parseInt(hex.substr(i*2,2),16); });
+    var hx = document.getElementById("bgHex"); if(force || document.activeElement!==hx) hx.value = hex.toUpperCase();
+    document.getElementById("bgCustom").value = "#"+hex;
+  }
+  setRgbFields(curBg);
+  function applyCustom(hex){ prefs.bg = "#"+hex.toLowerCase(); savePrefs(); applyPrefs(); setRgbFields(hex); }
+  ["R","G","B"].forEach(function(c){
+    document.getElementById("bg"+c).oninput = function(){
+      var v = [0,1,2].map(function(i){ var n = parseInt(document.getElementById("bg"+"RGB"[i]).value,10); return isNaN(n) ? null : Math.max(0,Math.min(255,n)); });
+      if(v.indexOf(null)>=0) return;
+      applyCustom(v.map(function(n){ return (n<16?"0":"")+n.toString(16); }).join(""));
+    };
+    document.getElementById("bg"+c).onchange = function(){ setRgbFields(prefs.bg || curBg, true); };
+  });
+  document.getElementById("bgHex").oninput = function(){
+    var h = this.value.replace(/[^0-9a-fA-F]/g,"").slice(0,6);
+    if(h.length===3) h = h.replace(/./g,"$&$&");
+    if(h.length===6) applyCustom(h);
+  };
+  document.getElementById("bgHex").onchange = function(){ setRgbFields(prefs.bg || curBg, true); };
   [["tconSeg","tcon"],["wconSeg","wcon"]].forEach(function(o){
     var el = document.getElementById(o[0]);
     el.innerHTML = CON_LEVELS.map(function(n, i){ return '<button class="'+((prefs[o[1]]||0)===i?"active":"")+'" data-i="'+i+'">'+n+'</button>'; }).join("");
@@ -3516,7 +3559,7 @@ function renderSettings(){
     b.addEventListener("click", function(){ prefs.bg = b.getAttribute("data-bg"); savePrefs(); applyPrefs(); renderSettings(); });
   });
   document.getElementById("bgCustom").oninput = function(e){
-    prefs.bg = e.target.value; savePrefs(); applyPrefs();
+    applyCustom(e.target.value.replace("#",""));
   };
   document.getElementById("bgCustom").onchange = function(){ renderSettings(); };
   var fs = document.getElementById("fontSeg");
