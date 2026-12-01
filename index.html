@@ -159,6 +159,8 @@
   .paid-mark.ok{color:var(--primary);}
   .paid-mark.wait{color:var(--accent-ink);}
   .paid-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .status-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .status-row:empty{display:none;}
   .paid-chip.wait{border-color:var(--accent);color:var(--accent-ink);}
   .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:10px;}
   .card-head > .seg{margin-left:auto;}
@@ -813,7 +815,8 @@
         </div>
 
         <div class="save-block">
-        <div class="total-row"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Итого за месяц <button type="button" class="paid-chip" id="monthPaidBtn" style="display:none"></button></span><span class="v" id="inputTotal">0 грн</span></div>
+        <div class="total-row"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Итого за месяц</span><span class="v" id="inputTotal">0 грн</span></div>
+        <div class="status-row"><button type="button" class="paid-chip" id="monthSentBtn" style="display:none"></button><button type="button" class="paid-chip" id="monthPaidBtn" style="display:none"></button></div>
         <div class="save-row">
           <button class="btn-danger-text" id="deleteMonthBtn" style="display:none">Удалить</button>
           <button class="btn-primary" id="saveMonthBtn">Сохранить месяц</button>
@@ -1211,7 +1214,7 @@ function persist(d){
 // каждой записи (data.mods) и ведётся журнал окончательных удалений.
 // ============================================================
 var SYNC_STATE_KEY = "utilityTrackerSync_v1";
-var MF = ["gasReading","gasPayment","deliveryPayment","elReading","elPayment","waterReading","waterPayment","rent","monthPaid"];   // monthPaid: 1 — месяц оплачен, 0 — ждёт оплаты, пусто — не отслеживается
+var MF = ["gasReading","gasPayment","deliveryPayment","elReading","elPayment","waterReading","waterPayment","rent","monthPaid","monthSent"];   // monthPaid: 1 — месяц оплачен, 0 — ждёт оплаты, пусто — не отслеживается
 function loadSyncState(){
   var s = {};
   try{ s = JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"{}") || {}; }catch(e){ s = {}; }
@@ -1304,6 +1307,7 @@ function hasAnyPayment(m){
   if(!m) return false;
   return !!(m.gasPayment||m.deliveryPayment||m.elPayment||m.waterPayment||m.rent);
 }
+function hasReadings(m){ return !!m && ["gasReading","elReading","waterReading"].some(function(f){ return m[f]!=null && m[f]!==""; }); }
 function hasAnyData(m){
   if(!m) return false;
   return FIELD_IDS.some(function(f){ return m[f]!=null && m[f]!==""; });
@@ -2046,6 +2050,9 @@ function renderReminders(){
     var mm = data.monthly[k];
     if(mm.monthPaid===0 && monthTotal(mm)>0) lines.push("Ждёт оплаты за "+monthFullLabel(k)+": "+fmt(monthTotal(mm)));
   });
+  // показания внесены, но не отмечены как переданные — только последний такой месяц
+  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  if(sentK) lines.push("Передать показания за "+monthFullLabel(sentK));
   // резервная копия: раз в 30 дней, если нет ни свежей копии, ни свежей синхронизации с GitHub
   try{
     var FS_KEY = "utilityTrackerFirstSeen_v1", DAY = 86400000, nowMs = Date.now();
@@ -2315,6 +2322,9 @@ function commitMonth(key, rec, afterFn){
     var ok = confirm("Месяц "+key+" уже сохранён ("+fmt(monthTotal(existing))+"). Сохранить изменения показаний/оплат? После сохранения можно будет отменить.");
     if(!ok) return false;
   }
+  var oldSent = existing && existing.monthSent;
+  if(oldSent===0 || oldSent===1) rec.monthSent = oldSent;
+  else if(hasReadings(rec) && key >= prevMonthKey(prevMonthKey(todayMonthKey()))) rec.monthSent = 0;   // свежие показания — ждут отметки «переданы»
   var oldPaid = existing && existing.monthPaid;
   if(oldPaid===0 || oldPaid===1) rec.monthPaid = oldPaid;
   else if(monthTotal(rec) > 0 && key >= prevMonthKey(prevMonthKey(todayMonthKey()))) rec.monthPaid = 0;   // свежий месяц с оплатой — ждёт отметки «оплачено»
@@ -3145,7 +3155,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.91";
+var APP_VERSION = "1.92";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4224,6 +4234,21 @@ function renderPaidChips(){
   btn.classList.toggle("wait", st===0);
   btn.textContent = st===1 ? "✓ Оплачено" : (st===0 ? "○ Ждёт оплаты" : "○ Оплачено?");
 }
+function renderSentChip(){
+  var key = inputMonthEl.value, m = data.monthly[key], btn = document.getElementById("monthSentBtn");
+  btn.style.display = hasReadings(m) ? "" : "none";
+  var st = m ? m.monthSent : null;
+  btn.classList.toggle("on", st===1);
+  btn.classList.toggle("wait", st===0);
+  btn.textContent = st===1 ? "✓ Показания переданы" : (st===0 ? "○ Показания не переданы" : "○ Показания переданы?");
+}
+document.getElementById("monthSentBtn").addEventListener("click", function(){
+  var key = inputMonthEl.value, m = data.monthly[key];
+  if(!m || !hasReadings(m)){ toastMsg("Сначала внесите показания и сохраните месяц"); return; }
+  m.monthSent = (m.monthSent===1) ? 0 : 1;
+  save();
+  renderSentChip(); renderMain();
+});
 document.getElementById("monthPaidBtn").addEventListener("click", function(){
   var key = inputMonthEl.value, m = data.monthly[key];
   if(!m) return;
@@ -4234,7 +4259,7 @@ document.getElementById("monthPaidBtn").addEventListener("click", function(){
 });
 var COPY_FIELDS = [["gas","gasReading"],["el","elReading"],["water","waterReading"],["pgas","gasPayment"],["pel","elPayment"],["pwater","waterPayment"],["prent","rent"],["pdel","deliveryPayment"]];
 function renderCopyChips(){
-  renderPaidChips();
+  renderPaidChips(); renderSentChip();
   var key = inputMonthEl.value, m = data.monthly[key] || {};
   COPY_FIELDS.forEach(function(x){
     var btn = document.getElementById("copy_"+x[0]), has = m[x[1]]!=null && m[x[1]]!=="";
