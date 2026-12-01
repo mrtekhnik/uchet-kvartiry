@@ -58,7 +58,12 @@
     padding:14px 14px 14px 16px;
     display:flex;align-items:center;gap:8px;border-radius:0 0 22px 22px;
   }
-  header.topbar .brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:calc(22px * var(--fs));font-weight:700;letter-spacing:-0.01em;line-height:1.2;}
+  header.topbar .brand{flex:1;min-width:0;display:flex;align-items:center;gap:12px;}
+  header.topbar .brand-ico{flex:none;display:flex;width:28px;height:28px;}
+  header.topbar .brand-ico svg{width:100%;height:100%;stroke-width:1.8;}
+  header.topbar .brand-txt{min-width:0;display:flex;flex-direction:column;}
+  header.topbar .brand-name{font-size:calc(22px * var(--fs));font-weight:700;letter-spacing:-0.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header.topbar .brand-sub{font-size:calc(14px * var(--fs));opacity:.85;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   main{padding:14px 14px 24px;}
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
@@ -550,7 +555,7 @@
 <div class="app">
 
   <header class="topbar">
-    <div class="brand">🏠 Учёт квартиры</div>
+    <div class="brand"><span class="brand-ico" id="brandIco"></span><span class="brand-txt"><span class="brand-name">Учёт квартиры</span><span class="brand-sub" id="brandSub"></span></span></div>
     <button class="sync-btn undo-hdr" id="undoHdrBtn" title="Отменить последнее изменение" aria-label="Отменить" style="display:none">↶<b></b></button>
     <button class="sync-btn" id="syncBtn" title="Синхронизировать" aria-label="Синхронизировать"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></button>
     <button class="gear-btn" id="gearBtn" title="Вид и настройки" aria-label="Вид и настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -1323,11 +1328,18 @@ function extraForYear(y){
 }
 
 // ---------- tabs ----------
-var TAB_TITLES = {main:"Главная", input:"Ввод данных", extra:"Доп. расходы", ref:"Справочники"};
+var TAB_SUBS = {main:"Главная · Сводка и анализ", input:"Ввод · Показания и суммы", extra:"Доп. расходы · Разовые траты", ref:"Справочники · Сведения, ссылки"};
+function setHeaderTab(tab){
+  var b = document.querySelector('.tab-btn[data-tab="'+tab+'"]'), svg = b && b.querySelector("svg");
+  document.getElementById("brandIco").innerHTML = svg ? svg.outerHTML : "";
+  document.getElementById("brandSub").textContent = TAB_SUBS[tab] || "";
+}
+setHeaderTab("main");
 document.querySelectorAll(".tab-btn").forEach(function(btn){
   btn.addEventListener("click", function(){
     var tab = btn.getAttribute("data-tab");
     document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.toggle("active", b===btn);});
+    setHeaderTab(tab);
     document.querySelectorAll(".tab-panel").forEach(function(p){p.classList.toggle("active", p.id==="tab-"+tab);});
     if(tab==="main") renderMain();
     if(tab==="input") renderInputTab();
@@ -3131,7 +3143,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.89";
+var APP_VERSION = "1.90";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
