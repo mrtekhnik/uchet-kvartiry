@@ -55,10 +55,10 @@
     position:sticky;top:0;z-index:20;
     background:var(--primary);
     color:#fff;
-    padding:14px 16px 12px;
+    padding:14px 14px 14px 16px;
+    display:flex;align-items:center;gap:8px;border-radius:0 0 22px 22px;
   }
-  header.topbar .brand{display:flex;align-items:center;gap:8px;font-size:calc(13px * var(--fs));opacity:.85;letter-spacing:.02em;}
-  header.topbar h1{margin:2px 0 0;font-size:calc(20px * var(--fs));font-weight:700;letter-spacing:-0.01em;}
+  header.topbar .brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:calc(22px * var(--fs));font-weight:700;letter-spacing:-0.01em;line-height:1.2;}
   main{padding:14px 14px 24px;}
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
@@ -69,6 +69,7 @@
     padding:14px 14px;
     margin-bottom:12px;
     border:1px solid var(--line);
+    box-shadow:var(--card-shadow, none);
   }
   .card h2{
     font-size:calc(13px * var(--fs) * var(--hs, 1));text-transform:uppercase;letter-spacing:.06em;
@@ -295,7 +296,9 @@
     align-items:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:600;
   }
   nav.tabbar button svg{width:21px;height:21px;}
-  nav.tabbar button.active{color:var(--primary);}
+  nav.tabbar{padding-left:6px;padding-right:6px;gap:4px;}
+  nav.tabbar button{border-radius:14px;margin:5px 0;padding-top:6px;padding-bottom:5px;}
+  nav.tabbar button.active{color:var(--primary-ink);background:var(--primary-soft);}
   nav.tabbar button.active svg{stroke:var(--primary);}
 
   .undo-toast{
@@ -364,10 +367,9 @@
   }
   .month-btns .btn-secondary{padding:6px 10px;font-size:calc(12px * var(--fs));white-space:nowrap;}
   .month-row-top .field input{padding:8px 10px;}
-  .sync-btn{position:absolute;right:58px;top:10px;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
+  .sync-btn{position:relative;flex:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
   .sync-btn.dirty::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#F5C518;border:2px solid var(--primary);}
-  .sync-btn.undo-hdr{right:106px;}
-  .undo-hdr b{font-size:calc(10px * var(--fs));margin-left:2px;vertical-align:top;}
+    .undo-hdr b{font-size:calc(10px * var(--fs));margin-left:2px;vertical-align:top;}
   .sync-btn.spin{animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .busy-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;display:none;align-items:center;justify-content:center;}
@@ -394,10 +396,10 @@
     box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:calc(13px * var(--fs));}
   .update-banner button{background:#fff;color:var(--primary-ink);font-weight:700;border-radius:8px;padding:8px 14px;flex:none;}
   .update-banner .ub-close{background:none;color:#ffffffaa;padding:8px 6px;font-weight:400;}
-  .gear-btn{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
+  .gear-btn{position:relative;flex:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:calc(18px * var(--fs));line-height:1;padding:7px 10px;}
   header.topbar{position:sticky;}
   /* полоска слева: приглушённая у несворачиваемых и свёрнутых карточек, тёмная — у раскрытых сворачиваемых */
-  .card:not(.reminder-card):not(.conflict-card){border-left:5px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:9px;}
+  .card:not(.reminder-card):not(.conflict-card){border-left:5px solid color-mix(in srgb, var(--primary) 34%, var(--surface));padding-left:9px;}
   .card.fold-card:not(.folded):not(.reminder-card){border-left-color:var(--primary);}
   .fold-card .fold-head{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .fold-card .fold-head h2{margin:0 !important;}
@@ -417,7 +419,7 @@
   .lock-box #lockGo{height:52px;font-size:calc(17px * var(--fs));}
   .card-sub{font-size:calc(12px * var(--fs));color:var(--muted);margin-top:2px;font-weight:600;}
   .set-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:0 12px 2px;margin:8px 0;}
-  .set-card{border-left:5px solid color-mix(in srgb, var(--primary) 30%, var(--surface));padding-left:8px;}
+  .set-card{border-left:5px solid color-mix(in srgb, var(--primary) 34%, var(--surface));padding-left:8px;}
   .set-card:has(> .set-sec:not(.folded):not(.fixed)){border-left-color:var(--primary);}
   .set-card .set-sec{margin:0;padding:12px 0;}
   .set-card .set-grp{padding-bottom:10px;}
@@ -440,8 +442,12 @@
   .bg-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
   .bg-sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0;}
   .bg-sw.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft);}
-  .bg-grid input[type=color]{width:40px;height:36px;padding:0;border:none;background:none;}
+  .bg-custom-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .bg-custom-row span{flex:1;font-size:calc(15px * var(--fs));}
+  .bg-custom-row input[type=color]{width:48px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;}
+  .bg-custom-row .btn-chip{flex:none;}
   .font-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .font-seg.con-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg.head-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg button{border:2px solid var(--line);border-radius:10px;padding:8px 2px;background:var(--surface);color:var(--ink);font-weight:700;}
   .font-seg button.active{border-color:var(--primary);background:var(--primary-soft);}
@@ -537,7 +543,6 @@
 
   <header class="topbar">
     <div class="brand">🏠 Учёт квартиры</div>
-    <h1 id="topbarTitle">Главная</h1>
     <button class="sync-btn undo-hdr" id="undoHdrBtn" title="Отменить последнее изменение" aria-label="Отменить" style="display:none">↶<b></b></button>
     <button class="sync-btn" id="syncBtn" title="Синхронизировать" aria-label="Синхронизировать">⟳</button>
     <button class="gear-btn" id="gearBtn" title="Вид и настройки" aria-label="Вид и настройки">⚙</button>
@@ -987,6 +992,11 @@
       <div class="theme-grid" id="themeGrid"></div>
       <div class="set-sec">Задний фон</div>
       <div class="bg-grid" id="bgGrid"></div>
+      <div class="bg-custom-row"><span>Свой цвет</span><input type="color" id="bgCustom" title="Свой цвет"><button type="button" class="btn-chip" id="bgReset">Сбросить</button></div>
+      <div class="set-sec">Контраст текста</div>
+      <div class="font-seg con-seg" id="tconSeg"></div>
+      <div class="set-sec">Контраст окон</div>
+      <div class="font-seg con-seg" id="wconSeg"></div>
       <div class="set-sec">Размер шрифта</div>
       <div class="font-seg" id="fontSeg"></div>
       <div class="set-sec">Размер заголовков</div>
@@ -1308,7 +1318,6 @@ document.querySelectorAll(".tab-btn").forEach(function(btn){
     var tab = btn.getAttribute("data-tab");
     document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.toggle("active", b===btn);});
     document.querySelectorAll(".tab-panel").forEach(function(p){p.classList.toggle("active", p.id==="tab-"+tab);});
-    document.getElementById("topbarTitle").textContent = TAB_TITLES[tab];
     if(tab==="main") renderMain();
     if(tab==="input") renderInputTab();
     fitInputCard();
@@ -3111,7 +3120,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.87";
+var APP_VERSION = "1.88";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3408,12 +3417,33 @@ if(window.ResizeObserver){
   Array.prototype.forEach.call(document.getElementById("tab-main").children, function(c){ _ro.observe(c); });
 }
 
+var CON_LEVELS = ["Обычный","Чуть выше","Высокий"];
+function mixHex(a, b, t){
+  function p(h){ h = String(h).trim().replace("#",""); if(h.length===3) h = h.replace(/./g,"$&$&"); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }); }
+  var x = p(a), y = p(b);
+  return "#"+x.map(function(v,i){ var r = Math.round(v + (y[i]-v)*t); return (r<16?"0":"")+r.toString(16); }).join("");
+}
+function applyContrast(root, dark){
+  var tc = prefs.tcon||0, wc = prefs.wcon||0;
+  var cs = getComputedStyle(root);
+  var to = dark ? "#ffffff" : "#000000";
+  if(tc){
+    root.style.setProperty("--ink", mixHex(cs.getPropertyValue("--ink"), to, [0,.35,.7][tc]));
+    root.style.setProperty("--muted", mixHex(cs.getPropertyValue("--muted"), to, [0,.35,.7][tc]));
+  }
+  if(wc){
+    var ink = cs.getPropertyValue("--ink");
+    root.style.setProperty("--line", mixHex(cs.getPropertyValue("--line"), ink, [0,.3,.55][wc]));
+    root.style.setProperty("--card-shadow", wc===1 ? "0 1px 3px rgba(0,0,0,.12)" : "0 2px 6px rgba(0,0,0,.2)");
+  } else root.style.removeProperty("--card-shadow");
+}
 function applyPrefs(){
   var root = document.documentElement;
   Object.keys(themeVarNames).forEach(function(v){ root.style.removeProperty(v); });
   var th = THEMES[prefs.theme] || THEMES.teal;
   Object.keys(th.vars).forEach(function(v){ root.style.setProperty(v, th.vars[v]); });
   if(prefs.bg) root.style.setProperty("--bg", prefs.bg);
+  applyContrast(root, th.dark);
   prefs.font = nearestSize(FONT_SIZES, prefs.font); prefs.head = nearestSize(HEAD_SIZES, prefs.head);   // старые значения переходят на ближайшую ступень
   root.style.setProperty("--fs", prefs.font);
   root.style.setProperty("--hs", prefs.head);
@@ -3472,15 +3502,23 @@ function renderSettings(){
     var col = b[0] || (th.vars["--bg"] || "#F3F6F5");
     return '<button class="bg-sw'+(prefs.bg===b[0]?" active":"")+'" data-bg="'+b[0]+'" title="'+b[1]+'" style="background:'+col+'"></button>';
   }).join("");
-  bgHtml += '<input type="color" id="bgCustom" value="'+(prefs.bg||"#F3F6F5")+'" title="Свой цвет">';
   document.getElementById("bgGrid").innerHTML = bgHtml;
+  document.getElementById("bgCustom").value = prefs.bg || th.vars["--bg"] || "#F3F6F5";
+  document.getElementById("bgReset").onclick = function(){ prefs.bg = ""; savePrefs(); applyPrefs(); renderSettings(); };
+  [["tconSeg","tcon"],["wconSeg","wcon"]].forEach(function(o){
+    var el = document.getElementById(o[0]);
+    el.innerHTML = CON_LEVELS.map(function(n, i){ return '<button class="'+((prefs[o[1]]||0)===i?"active":"")+'" data-i="'+i+'">'+n+'</button>'; }).join("");
+    el.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){ prefs[o[1]] = parseInt(b.getAttribute("data-i"),10); savePrefs(); applyPrefs(); renderSettings(); rerenderCharts(); });
+    });
+  });
   document.querySelectorAll("#bgGrid .bg-sw").forEach(function(b){
     b.addEventListener("click", function(){ prefs.bg = b.getAttribute("data-bg"); savePrefs(); applyPrefs(); renderSettings(); });
   });
-  document.getElementById("bgCustom").addEventListener("input", function(e){
+  document.getElementById("bgCustom").oninput = function(e){
     prefs.bg = e.target.value; savePrefs(); applyPrefs();
-  });
-  document.getElementById("bgCustom").addEventListener("change", function(){ renderSettings(); });
+  };
+  document.getElementById("bgCustom").onchange = function(){ renderSettings(); };
   var fs = document.getElementById("fontSeg");
   fs.innerHTML = FONT_SIZES.map(function(f){
     return '<button class="'+(prefs.font===f[0]?"active":"")+'" data-font="'+f[0]+'" style="font-size:'+(13*parseFloat(f[0]))+'px">'+f[1]+'</button>';
