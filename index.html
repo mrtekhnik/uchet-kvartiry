@@ -407,6 +407,8 @@
   /* полоска слева: приглушённая у несворачиваемых и свёрнутых карточек, тёмная — у раскрытых сворачиваемых */
   .card:not(.reminder-card):not(.conflict-card){border-left:5px solid color-mix(in srgb, var(--primary) 34%, var(--surface));padding-left:9px;}
   .card.fold-card:not(.folded):not(.reminder-card){border-left-color:var(--primary);}
+  /* несворачиваемые карточки с раскрывающимися частями: тёмная полоска, пока что-то раскрыто */
+  .card:not(.fold-card):not(.reminder-card):has(.toggle-panel.open, details[open], .year-head:not(.folded)){border-left-color:var(--primary);}
   .fold-card .fold-head{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .fold-card .fold-head h2{margin:0 !important;}
   .fold-card .fold-head::after{content:"▾";color:var(--muted);font-size:calc(14px * var(--fs));transition:transform .15s;flex:none;}
@@ -3143,7 +3145,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.90";
+var APP_VERSION = "1.91";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
