@@ -1207,6 +1207,7 @@ function load(){
 }
 function persist(d){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }catch(e){}
+  try{ if(typeof scheduleRemPush==="function") scheduleRemPush(); }catch(e){}   // после любого изменения данных — обновить напоминания для бота
 }
 // ============================================================
 // ОТСЛЕЖИВАНИЕ ИЗМЕНЕНИЙ ДЛЯ СИНХРОНИЗАЦИИ
@@ -3155,7 +3156,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.92";
+var APP_VERSION = "1.93";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3837,6 +3838,90 @@ function toastMsg(t){
   var el = document.getElementById("msgToast"); el.textContent = t; el.style.display = "block";
   clearTimeout(msgTimer); msgTimer = setTimeout(function(){ el.style.display = "none"; }, 4200);
 }
+
+// ============================================================
+// ВЫГРУЗКА НАПОМИНАНИЙ ДЛЯ TELEGRAM-БОТА
+// Приложение само пишет свой файл mrtekhnik/sync → reminders/uchet-kvartiry.json:
+// всегда полный текущий список; сделанное из файла пропадает. Формат — FORMAT.md
+// в mrtekhnik/bot-reminders (version 1). В тексте нет сумм и названий банков.
+// ============================================================
+var REM_FILE = "reminders/uchet-kvartiry.json", REM_SIG_KEY = "utilityTrackerRemSig_v1", REM_STATE_KEY = "utilityTrackerRemState_v1";
+var REM_OPEN = "https://mrtekhnik.github.io/apps/?open=uchet-kvartiry";
+function remDate(y, m, d){ return y+"-"+pad2(m)+"-"+pad2(d); }
+function buildReminderItems(now){
+  now = now || new Date();
+  var y = now.getFullYear(), mo = now.getMonth()+1, day = now.getDate();
+  var curKey = todayMonthKey(), prevKey = prevMonthKey(curKey);
+  var mPrev = data.monthly[prevKey], mCur = data.monthly[curKey];
+  var due = remDate(y, mo, new Date(y, mo, 0).getDate());       // срок — конец текущего месяца; со сменой месяца придёт новое напоминание
+  var first = remDate(y, mo, 1), items = [], seen = {};
+  function add(code, key, text, from){
+    var id = "uchet-kvartiry:"+code+"-"+key+":"+due;
+    if(seen[id]) return; seen[id] = 1;
+    items.push({id:id, source:"uchet-kvartiry", title:"Учёт квартиры", text:text, due:due, remindFrom:from, open:REM_OPEN, kind:"task"});
+  }
+  // показания газа и электро — с 1-го числа, за прошлый месяц
+  if(!mainReadingsFilled(mPrev)) add("read-gasel", prevKey, "Внести показания газа и электро за "+monthFullLabel(prevKey), first);
+  // показания воды — с 17-го числа, за текущий месяц
+  if(day>=17 && !waterReadingFilled(mCur)) add("read-water", curKey, "Внести показания воды за "+monthFullLabel(curKey), remDate(y, mo, 17));
+  // оплата: за прошлый месяц с 10-го числа, если не всё внесено; и месяцы, помеченные «ждёт оплаты». «Оплачено» снимает напоминание
+  var last3 = monthKeys().slice(-3);
+  if(last3.indexOf(prevKey)<0) last3.push(prevKey);
+  last3.forEach(function(k){
+    var mm = data.monthly[k];
+    if(mm && mm.monthPaid===1) return;
+    if(mm && mm.monthPaid===0 && monthTotal(mm)>0) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), first);
+    else if(k===prevKey && !allPaymentsFilled(mm)) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), remDate(y, mo, 10));
+  });
+  // показания внесены, но не переданы — последний такой месяц из трёх последних
+  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  if(sentK) add("send", sentK, "Передать показания за "+monthFullLabel(sentK), first);
+  return items;
+}
+function remGeneratedStamp(now){
+  var off = -now.getTimezoneOffset(), sg = off<0 ? "-" : "+", a = Math.abs(off);
+  return now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate())+"T"+pad2(now.getHours())+":"+pad2(now.getMinutes())+":"+pad2(now.getSeconds())+sg+pad2(Math.floor(a/60))+":"+pad2(a%60);
+}
+function b64utf8(b){ return decodeURIComponent(escape(atob(String(b).replace(/\s/g,"")))); }
+function setRemState(ok, txt){ try{ localStorage.setItem(REM_STATE_KEY, JSON.stringify({t:Date.now(), ok:ok, txt:txt||""})); }catch(e){} try{ var el = document.getElementById("sySt"), c = syncCfg(); if(el && c) el.textContent = "Подключено: "+c.repo+". Синхронизация: "+syncStatusText()+". Напоминания для Telegram: "+remStatusText(); }catch(e){} }
+var remBusy = false, remTimer = null;
+function scheduleRemPush(delay){ clearTimeout(remTimer); remTimer = setTimeout(pushReminders, delay==null ? 2500 : delay); }
+async function pushReminders(){
+  var cfg = syncCfg();
+  if(!cfg) return;
+  if(remBusy || syncing){ scheduleRemPush(4000); return; }
+  var items, sig;
+  try{ items = buildReminderItems(); sig = JSON.stringify(items); }catch(e){ return; }
+  var lastSig = null; try{ lastSig = localStorage.getItem(REM_SIG_KEY); }catch(e){}
+  if(lastSig===sig) return;
+  remBusy = true;
+  try{
+    for(var a=0;a<3;a++){
+      var cur = await gh(cfg, "/contents/"+REM_FILE, {allow404:true});
+      if(cur && cur.content){
+        try{ var old = JSON.parse(b64utf8(cur.content)); if(old.version===1 && JSON.stringify(old.items||[])===sig){ try{ localStorage.setItem(REM_SIG_KEY, sig); }catch(e){} setRemState(true, items.length+""); return; } }catch(e){}
+      }
+      var body = {message:"Учёт квартиры: напоминания для бота", content:utf8b64(JSON.stringify({version:1, generated:remGeneratedStamp(new Date()), items:items}, null, 2)+"\n")};
+      if(cur && cur.sha) body.sha = cur.sha;
+      try{ await gh(cfg, "/contents/"+REM_FILE, {method:"PUT", body:body}); break; }
+      catch(e){ if((e.status===409 || e.status===422) && a<2) continue; throw e; }
+    }
+    try{ localStorage.setItem(REM_SIG_KEY, sig); }catch(e){}
+    setRemState(true, items.length+"");
+  }catch(e){
+    setRemState(false, (e && e.status) ? "HTTP "+e.status : "нет сети");
+    scheduleRemPush(60000);
+  }finally{ remBusy = false; }
+}
+function remStatusText(){
+  if(!syncCfg()) return "";
+  var st = null; try{ st = JSON.parse(localStorage.getItem(REM_STATE_KEY)||"null"); }catch(e){}
+  if(!st) return "ещё не выгружались";
+  return st.ok ? "выгружены "+fmtDateTime(new Date(st.t).toISOString())+" ("+st.txt+" шт.)" : "не удалось выгрузить ("+st.txt+")";
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) scheduleRemPush(1500); });
+setTimeout(function(){ scheduleRemPush(0); }, 3000);
+
 function syncStatusText(){
   if(!syncCfg()) return "не настроена";
   return syncState.lastSync ? fmtDateTime(new Date(syncState.lastSync).toISOString()) : "ещё не было";
@@ -4107,7 +4192,7 @@ function renderSyncSettings(){
   document.getElementById("syTok").value = "";
   document.getElementById("syTok").placeholder = cfg ? "токен сохранён (оставьте пустым, чтобы не менять)" : "github_pat_…";
   var st = document.getElementById("sySt");
-  st.textContent = cfg ? "Подключено: "+cfg.repo+". Синхронизация: "+syncStatusText() : "Не подключено.";
+  st.textContent = cfg ? "Подключено: "+cfg.repo+". Синхронизация: "+syncStatusText()+". Напоминания для Telegram: "+remStatusText() : "Не подключено.";
   st.style.color = "var(--muted)";
 }
 document.getElementById("sySave").addEventListener("click", async function(){
