@@ -1070,7 +1070,7 @@
         <button class="btn-secondary" id="exportMonthlyCsvBtn" style="width:100%;text-align:center;margin-bottom:8px">Показания и оплаты (.csv)</button>
         <button class="btn-secondary" id="exportExtraCsvBtn" style="width:100%;text-align:center">Доп. расходы (.csv)</button>
       <div class="set-sec">Резервная копия</div>
-        <div class="info-note">Все данные хранятся только в этом браузере на этом устройстве. Если очистить кэш, переустановить Chrome или перейти на новый телефон — данные пропадут. Регулярно сохраняйте копию файлом.</div>
+        <div class="info-note">Все данные хранятся только в этом браузере на этом устройстве. Если очистить кэш, переустановить Chrome или перейти на новый телефон — данные пропадут. Регулярно сохраняйте копию файлом. Кнопка сама выбирает способ: где есть окно «Сохранить как…» — предложит выбрать папку и имя; иначе откроет «Поделиться»; если и его нет — скачает файл в «Загрузки».</div>
         <div class="hint" id="lastBackupHint" style="margin-bottom:10px"></div>
         <button class="btn-primary" id="backupExportBtn">Скачать резервную копию (.json)</button>
         <div style="height:10px"></div>
@@ -2382,7 +2382,7 @@ function commitMonth(key, rec, afterFn){
 
 document.getElementById("reminderList").addEventListener("click", function(e){
   var a = e.target.closest && e.target.closest(".rem-backup");
-  if(a){ e.preventDefault(); document.getElementById("backupExportBtn").click(); }
+  if(a){ e.preventDefault(); exportFile(); }
 });
 document.getElementById("saveMonthBtn").addEventListener("click", function(){
   var key = inputMonthEl.value;
@@ -3200,7 +3200,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.94";
+var APP_VERSION = "1.95";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3250,19 +3250,78 @@ function dayWord(n){
   return "дней";
 }
 
-document.getElementById("backupExportBtn").addEventListener("click", function(){
-  var blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url; a.download = backupFileName();
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
-  renderLastBackupHint(); renderReminders();
+// Сборка данных копии отдельно от записи: содержимое + служебная пометка (приложение, версия, дата).
+// Пометка _backup снимается при восстановлении, поэтому старые файлы без неё читаются так же.
+function buildBackup(){
+  var d = JSON.parse(JSON.stringify(data));
+  d._backup = {app:"uchet-kvartiry", version:APP_VERSION, date:new Date().toISOString()};
+  return JSON.stringify(d, null, 2);
+}
+var exportBusy = false;
+// Одна точка входа для кнопки и плашки-напоминания. Способ выбирается по возможностям браузера:
+// «Сохранить как…» → системное «Поделиться» → обычное скачивание.
+async function exportFile(){
+  if(exportBusy) return;
+  exportBusy = true;
   var st = document.getElementById("backupStatus");
-  st.textContent = "Файл скачан: " + a.download;
-  st.style.color = "var(--primary-ink)";
-});
+  var name = backupFileName();
+  function say(txt, bad){ st.textContent = txt; st.style.color = bad ? "var(--danger)" : "var(--primary-ink)"; }
+  function ok(txt){
+    try{ localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString()); }catch(e){}
+    renderLastBackupHint(); renderReminders();
+    say(txt); toastMsg(txt);
+  }
+  function download(text, why){
+    var blob = new Blob([text], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    ok((why ? why+" " : "")+"Файл скачан в «Загрузки»: "+name);
+  }
+  try{
+    // 1) «Сохранить как…»: окно открываем первым, пока действует касание; данные собираем после выбора места
+    if(typeof window.showSaveFilePicker==="function"){
+      var handle = null;
+      try{
+        handle = await window.showSaveFilePicker({suggestedName:name, types:[{description:"Резервная копия (.json)", accept:{"application/json":[".json"]}}]});
+      }catch(e){
+        if(e && e.name==="AbortError") return;                       // закрыл окно — тихо, дату не трогаем
+        download(buildBackup(), "Окно сохранения не открылось.");
+        return;
+      }
+      try{
+        var w = await handle.createWritable();
+        await w.write(buildBackup());
+        await w.close();
+        ok("Сохранено: "+(handle.name||name));
+      }catch(e){
+        say("Не удалось записать файл в выбранное место: "+((e && (e.message||e.name))||"неизвестная ошибка")+". Нажмите кнопку ещё раз и выберите другое место.", true);
+        alert("Не удалось записать файл в выбранное место.\n\nПричина: "+((e && (e.message||e.name))||"неизвестная ошибка")+"\n\nНажмите «Скачать резервную копию» ещё раз и выберите другую папку.");
+      }
+      return;
+    }
+    // 2) системное «Поделиться»
+    var text = buildBackup();
+    var file = null;
+    try{ file = new File([text], name, {type:"application/json"}); }catch(e){ file = null; }
+    if(file && typeof navigator.canShare==="function" && typeof navigator.share==="function" && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file], title:name});
+        ok("Файл передан в «Поделиться»: "+name+". Проверьте, что он сохранился там, куда отправили.");
+        return;
+      }catch(e){
+        if(e && e.name==="AbortError") return;
+        download(text, "«Поделиться» не сработало.");
+        return;
+      }
+    }
+    // 3) обычное скачивание
+    download(text, "");
+  } finally { exportBusy = false; }
+}
+document.getElementById("backupExportBtn").addEventListener("click", function(){ exportFile(); });
 
 // ---------- Экспорт в CSV ----------
 function csvEscape(v){
@@ -3347,6 +3406,7 @@ document.getElementById("backupImportInput").addEventListener("change", function
       if(!parsed || typeof parsed!=="object" || !parsed.monthly){
         throw new Error("bad shape");
       }
+      delete parsed._backup;   // служебная пометка копии, в данные не попадает
       var nM = Object.keys(parsed.monthly).length, nX = (parsed.extra||[]).length, nV = (parsed.events||[]).length;
       var newest = 0; Object.keys(parsed.mods||{}).forEach(function(k){ if(parsed.mods[k]>newest) newest = parsed.mods[k]; });
       var what = "В файле"+(fromSync?" (данные синхронизации)":"")+": месяцев "+nM+", доп. расходов "+nX+", событий "+nV+
