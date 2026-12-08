@@ -1413,10 +1413,13 @@ function renderUndo(showToast, prefix){
   var sec = undoSeconds();
   if(sec>0) undoTimer = setTimeout(hideUndoToast, sec*1000);
 }
-function showUndoToast(message, restoreFn){
+// quiet: шаг ставится в стек без всплывающей плашки (кнопка ↶ в шапке показывает его). Нужен, чтобы стек
+// всегда соответствовал порядку изменений: иначе «↶» откатывал бы старый шаг и затирал свежие данные.
+function showUndoToast(message, restoreFn, quiet){
   undoStack.push({msg:message, fn:restoreFn});
   if(undoStack.length>UNDO_MAX) undoStack.shift();
-  renderUndo(true);
+  if(quiet){ hideUndoToast(); renderUndo(false); }
+  else renderUndo(true);
 }
 function doUndo(){
   var it = undoStack.pop();
@@ -2368,14 +2371,14 @@ function commitMonth(key, rec, afterFn){
   refreshYearOptions(); initTrendSelectors();
   renderMonthList();
   if(afterFn) afterFn();
-  if(had){
-    showUndoToast("Месяц "+key+" изменён.", function(){
-      data.monthly[key] = backup;
+  if(had || hasAnyData(rec)){
+    showUndoToast("Месяц "+key+(had ? " изменён." : " внесён."), function(){
+      if(backup) data.monthly[key] = backup; else delete data.monthly[key];
       save();
       refreshYearOptions(); initTrendSelectors();
       renderMonthList();
       if(afterFn) afterFn(true);
-    });
+    }, !had);
   }
   return true;
 }
@@ -3200,7 +3203,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.95";
+var APP_VERSION = "1.96";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4053,6 +4056,8 @@ async function syncNow(){
     }
     busy(false);
     refreshAllViews();
+    // Данные пришли с другого устройства: старые шаги отмены хранят снимки до этого и могли бы затереть полученное.
+    if(res.down || res.del || res.lists || Object.keys(syncState.pending).length){ undoStack.length = 0; renderUndo(false); }
     var parts = [];
     if(res.up) parts.push("отправлено "+res.up);
     if(res.down) parts.push("получено "+res.down);
@@ -4259,6 +4264,7 @@ function resolveConflict(id, act){
     delete syncState.pending[id]; saveSyncState(); updateSyncDot();
   }
   prevSnap = snapStrings(data); prevCats = catsOf(data);
+  undoStack.length = 0; renderUndo(false);   // снимки в старых шагах отмены после выбора уже не актуальны
   refreshAllViews();
   openConflicts();
   toastMsg("Выбор сохранён. Он уйдёт в репозиторий при следующей синхронизации.");
@@ -4439,17 +4445,29 @@ function renderSentChip(){
 document.getElementById("monthSentBtn").addEventListener("click", function(){
   var key = inputMonthEl.value, m = data.monthly[key];
   if(!m || !hasReadings(m)){ toastMsg("Сначала внесите показания и сохраните месяц"); return; }
+  var was = m.monthSent;
   m.monthSent = (m.monthSent===1) ? 0 : 1;
   save();
   renderSentChip(); renderMain();
+  showUndoToast("Месяц "+key+": отметка «показания переданы» изменена.", function(){
+    var mm = data.monthly[key]; if(!mm) return;
+    if(was===0 || was===1) mm.monthSent = was; else delete mm.monthSent;
+    save(); renderMain(); if(inputMonthEl.value===key){ renderSentChip(); renderPaidChips(); }
+  }, true);
 });
 document.getElementById("monthPaidBtn").addEventListener("click", function(){
   var key = inputMonthEl.value, m = data.monthly[key];
   if(!m) return;
   if(!(monthTotal(m) > 0)){ toastMsg("Сначала внесите суммы оплаты и сохраните месяц"); return; }
+  var was = m.monthPaid;
   m.monthPaid = (m.monthPaid===1) ? 0 : 1;
   save();
   renderPaidChips(); renderMain();
+  showUndoToast("Месяц "+key+": отметка «оплачено» изменена.", function(){
+    var mm = data.monthly[key]; if(!mm) return;
+    if(was===0 || was===1) mm.monthPaid = was; else delete mm.monthPaid;
+    save(); renderMain(); if(inputMonthEl.value===key){ renderSentChip(); renderPaidChips(); }
+  }, true);
 });
 var COPY_FIELDS = [["gas","gasReading"],["el","elReading"],["water","waterReading"],["pgas","gasPayment"],["pel","elPayment"],["pwater","waterPayment"],["prent","rent"],["pdel","deliveryPayment"]];
 function renderCopyChips(){

@@ -1,6 +1,6 @@
 // Тест единой кнопки экспорта: node tools/export_test.js <файл резервной копии>; из корня репозитория при `python3 -m http.server 8780`.
 const {chromium}=require('playwright');const fs=require('fs');
-const BK=fs.readFileSync(process.argv[2],'utf8');let fails=0;const ok=(c,m)=>{console.log(c?'  ok  ':'  FAIL',m);if(!c)fails++;};
+const BK=fs.readFileSync(process.argv[2],'utf8');const VER=(fs.readFileSync(__dirname+'/../index.html','utf8').match(/APP_VERSION = "([\d.]+)"/)||[])[1];let fails=0;const ok=(c,m)=>{console.log(c?'  ok  ':'  FAIL',m);if(!c)fails++;};
 (async()=>{const b=await chromium.launch({args:['--no-sandbox']});
 async function open(init){
   const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});const p=await ctx.newPage();
@@ -22,7 +22,7 @@ ok(NAME.test(o.n),'имя с датой и временем: '+o.n);
 ok(o.ord[0]==='picker'&&o.ord[1]==='write','сначала окно выбора, потом запись');
 let j=JSON.parse(o.w[0]);
 ok(j.monthly&&Object.keys(j.monthly).length>0,'в файле данные');
-ok(j._backup&&j._backup.app==='uchet-kvartiry'&&j._backup.version==='1.95'&&!isNaN(Date.parse(j._backup.date)),'в файле версия и дата');
+ok(j._backup&&j._backup.app==='uchet-kvartiry'&&j._backup.version===VER&&!isNaN(Date.parse(j._backup.date)),'в файле версия и дата');
 ok(!!(await last(p)),'дата «Последний экспорт» обновлена');
 ok((await status(p)).startsWith('Сохранено'),'статус: '+await status(p));
 ok(await p.evaluate(()=>!JSON.stringify(JSON.parse(localStorage.getItem('utilityTrackerData_v1'))).includes('_backup')),'пометка не попала в данные приложения');
@@ -58,7 +58,7 @@ console.log('=== 5. только «Поделиться»');
 p=await open(`delete window.showSaveFilePicker;window.__s=null;navigator.canShare=d=>!!(d&&d.files&&d.files.length);navigator.share=async d=>{window.__s={n:d.files[0].name,t:d.files[0].type};d.files[0].text().then(t=>window.__st=t)};`);
 await p.click('#backupExportBtn');await p.waitForTimeout(500);
 o=await p.evaluate(()=>({s:window.__s,t:window.__st}));
-ok(o.s&&NAME.test(o.s.n)&&o.s.t==='application/json','передан файл '+(o.s&&o.s.n));ok(JSON.parse(o.t)._backup.version==='1.95','содержимое корректно');
+ok(o.s&&NAME.test(o.s.n)&&o.s.t==='application/json','передан файл '+(o.s&&o.s.n));ok(JSON.parse(o.t)._backup.version===VER,'содержимое корректно');
 ok(!!(await last(p)),'дата обновлена');ok((await status(p)).includes('Проверьте'),'напоминание проверить доставку');
 
 console.log('=== 6. «Поделиться»: отмена');
