@@ -18,7 +18,7 @@ async function run(b,date){const st={};const ctx=await b.newContext({viewport:{w
  await p.evaluate(()=>{const m=document.getElementById('mainMonth');m.value='2026-12';m.dispatchEvent(new Event('change',{bubbles:true}));});await p.clock.runFor(300);
  const sub=await p.evaluate(()=>document.getElementById('svcSub').textContent);
  await p.click('.tab-btn[data-tab="input"]');await p.evaluate(()=>{const m=document.getElementById('inputMonth');m.value='2026-12';m.dispatchEvent(new Event('change',{bubbles:true}));});await p.clock.runFor(300);
- const chips=await p.evaluate(()=>['monthPaidBtn','monthSentBtn'].map(i=>{const b=document.getElementById(i);return b.textContent+'|'+b.classList.contains('wait');}));
+ const chips=await p.evaluate(()=>['monthPaidBtn','monthSentBtn'].map(i=>{const b=document.getElementById(i);return (getComputedStyle(b).display==='none'?'СКРЫТА':b.textContent)+'|'+b.classList.contains('wait');}));
  await ctx.close();return {banner,bot,errs,sub,chips};}
 (async()=>{const b=await chromium.launch({args:['--no-sandbox']});
 console.log('=== 19 декабря 2026: декабрь ещё идёт');
@@ -28,7 +28,7 @@ ok(!/Передать показания за декабрь/.test(r.banner),'н
 ok(!r.bot.some(x=>/^pay-2026-12|^send-2026-12/.test(x)),'в файле для бота нет pay/send за декабрь');
 ok(/воды за декабрь/.test(r.banner)===false,'вода внесена — напоминания о воде нет');
 ok(!/ждёт оплаты/.test(r.sub),'подпись карточки «Основные услуги» без «ждёт оплаты»: '+JSON.stringify(r.sub));
-ok(r.chips[0]==='○ Оплачено?|false'&&r.chips[1]==='○ Показания переданы?|false','отметки на «Вводе» нейтральные: '+r.chips.join(' ; '));
+ok(r.chips[0]==='СКРЫТА|false'&&r.chips[1]==='СКРЫТА|false','в декабре отметки «оплачено»/«передано» на «Вводе» скрыты: '+r.chips.join(' ; '));
 ok(r.errs.length===0,'без ошибок JS');
 console.log('=== 2 января 2027: декабрь закончился');
 r=await run(b,'2027-01-02T10:00:00+02:00');console.log('   баннер:',JSON.stringify(r.banner),'| бот:',r.bot);
@@ -36,7 +36,8 @@ ok(/Ждёт оплаты за декабрь 2026/.test(r.banner),'«Ждёт �
 ok(/Передать показания за декабрь 2026/.test(r.banner),'«Передать показания за декабрь 2026» появилось');
 ok(r.bot.some(x=>/^pay-2026-12/.test(x))&&r.bot.some(x=>/^send-2026-12/.test(x)),'в файле для бота есть pay и send за декабрь');
 ok(/ждёт оплаты/.test(r.sub),'подпись карточки: «ждёт оплаты» за декабрь появилась: '+JSON.stringify(r.sub));
-ok(r.chips[0]==='○ Ждёт оплаты|true'&&r.chips[1]==='○ Показания не переданы|true','отметки на «Вводе» стали «ждёт»: '+r.chips.join(' ; '));
+ok(r.chips[0]==='○ Ждёт оплаты|true'&&r.chips[1]==='○ Показания не переданы|true','в январе отметки появились: '+r.chips.join(' ; '));
+ok(!r.chips.join('').includes('?'),'в названиях отметок нет знака вопроса');
 ok(r.errs.length===0,'без ошибок JS');
 console.log('=== 5 декабря 2026: ноябрь оплачен и передан — тишина по ноябрю');
 r=await run(b,'2026-12-05T10:00:00+02:00');ok(!/ноябрь/.test(r.banner.toLowerCase())||/показания газа и электро за ноябрь/.test(r.banner.toLowerCase())===false,'про ноябрь, который закрыт, не напоминает: '+JSON.stringify(r.banner));

@@ -3204,7 +3204,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.0";
+var APP_VERSION = "2.1";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4453,21 +4453,22 @@ function legacyCopy(t){
 function renderPaidChips(){
   var key = inputMonthEl.value, m = data.monthly[key];
   var btn = document.getElementById("monthPaidBtn");
-  btn.style.display = hasAnyData(m) ? "" : "none";
+  var past = key<todayMonthKey();   // оплата и передача показаний за месяц — со следующего месяца: за декабрь платят в январе
   var st = m ? m.monthPaid : null;
-  var waiting = st===0 && key<todayMonthKey();   // «ждёт оплаты» — только за прошлые месяцы: за декабрь платят в январе
+  btn.style.display = hasAnyData(m) && (past || st===1) ? "" : "none";
+  var waiting = st===0 && past;
   btn.classList.toggle("on", st===1);
   btn.classList.toggle("wait", waiting);
-  btn.textContent = st===1 ? "✓ Оплачено" : (waiting ? "○ Ждёт оплаты" : "○ Оплачено?");
+  btn.textContent = st===1 ? "✓ Оплачено" : (waiting ? "○ Ждёт оплаты" : "○ Оплачено");
 }
 function renderSentChip(){
   var key = inputMonthEl.value, m = data.monthly[key], btn = document.getElementById("monthSentBtn");
-  btn.style.display = hasReadings(m) ? "" : "none";
-  var st = m ? m.monthSent : null;
-  var waiting = st===0 && key<todayMonthKey();
+  var past = key<todayMonthKey(), st = m ? m.monthSent : null;
+  btn.style.display = hasReadings(m) && (past || st===1) ? "" : "none";
+  var waiting = st===0 && past;
   btn.classList.toggle("on", st===1);
   btn.classList.toggle("wait", waiting);
-  btn.textContent = st===1 ? "✓ Показания переданы" : (waiting ? "○ Показания не переданы" : "○ Показания переданы?");
+  btn.textContent = st===1 ? "✓ Показания переданы" : (waiting ? "○ Показания не переданы" : "○ Показания переданы");
 }
 document.getElementById("monthSentBtn").addEventListener("click", function(){
   var key = inputMonthEl.value, m = data.monthly[key];
