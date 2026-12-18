@@ -155,10 +155,11 @@
   }
   .total-row span.v{color:var(--primary-ink);white-space:nowrap;margin-left:10px;}
   .paid-chip{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font-weight:700;font-size:calc(12px * var(--fs));padding:4px 10px;font-family:inherit;white-space:nowrap;}
+  .app-footer .copyright{margin-top:8px;}
   .paid-mark{font-size:calc(12px * var(--fs));font-weight:800;}
   .paid-mark.ok{color:var(--primary);}
   .paid-mark.wait{color:var(--accent-ink);}
-  .paid-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .paid-chip.on{background:color-mix(in srgb, var(--primary) 13%, var(--surface));border-color:color-mix(in srgb, var(--primary) 50%, var(--surface));color:var(--primary-ink);}
   .status-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
   .status-row:empty{display:none;}
   .paid-chip.wait{border-color:var(--accent);color:var(--accent-ink);}
@@ -892,15 +893,6 @@
     <section class="tab-panel" id="tab-ref">
 
       <div class="card">
-        <h2>Категории доп. расходов</h2>
-                <div class="chip-row" id="categoryChips"></div>
-        <div class="add-chip-row">
-          <input type="text" id="newCategoryInput" placeholder="Название новой категории">
-          <button id="addCategoryBtn">Добавить</button>
-        </div>
-      </div>
-
-      <div class="card">
         <h2>Ссылки на вкладке «Ввод»</h2>
         <div class="info-note">Кнопки рядом с названием услуги. Если указан только адрес — кнопка открывает сайт. Если заполнен «Текст» — кнопка копирует его в буфер и открывает «Поделиться»; в тексте {показание} заменится текущим показанием (из формы или сохранённым за месяц), {расход} — расходом за месяц.</div>
         <div id="linkFields"></div>
@@ -915,6 +907,15 @@
         <button class="btn-secondary" id="addInfoFieldBtn" style="width:100%;text-align:center;margin-top:4px;display:none">+ Добавить поле</button>
         <button class="btn-secondary" id="infoEditBtn" style="width:100%;text-align:center;margin-top:8px">✎ Редактировать</button>
         <div class="hint" id="infoSaveStatus" style="min-height:14px;margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Категории доп. расходов</h2>
+                <div class="chip-row" id="categoryChips"></div>
+        <div class="add-chip-row">
+          <input type="text" id="newCategoryInput" placeholder="Название новой категории">
+          <button id="addCategoryBtn">Добавить</button>
+        </div>
       </div>
 
       <div class="card">
@@ -3203,7 +3204,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.96";
+var APP_VERSION = "1.98";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3215,7 +3216,8 @@ function renderAppFooter(){
     "Версия программы: <b>"+APP_VERSION+"</b><br>"+
     "Последний экспорт: <b>"+fmtDateTime(localStorage.getItem(LAST_BACKUP_KEY))+"</b><br>"+
     "Последний импорт: <b>"+fmtDateTime(localStorage.getItem(LAST_IMPORT_KEY))+"</b><br>"+
-    "Синхронизация: <b>"+syncStatusText()+"</b>";
+    "Синхронизация: <b>"+syncStatusText()+"</b>"+
+    "<div class=\"copyright\">© 2026 Сергей Добычин. Все права защищены.</div>";
 }
 function pad2(n){ return n<10? "0"+n : ""+n; }
 function backupFileName(){
@@ -4129,6 +4131,13 @@ async function syncOnce(cfg){
     var lc = l.m!==b, rc = r.m!==b;
     if(lc && !rc){ pushL(); return; }
     if(rc && !lc){ pullR(); return; }
+    // Строка справочника с тем же названием и значением: различается только место в списке (на устройствах оно разное).
+    // Это не конфликт и не повод делать копию «(другая версия)»: ничего не менялось, либо остаётся более новая.
+    if(t==="i" && String(l.d.label)===String(rd2.label) && String(l.d.value)===String(rd2.value)){
+      if(!lc && !rc){ known[id] = r.m; return; }
+      if(l.m>=r.m) pushL(); else pullR();
+      return;
+    }
     // изменено на обоих устройствах
     if(t==="m" || t==="x"){
       pending[id] = {type:"mod", id:id, remote:rd2, rm:r.m};   // сумма/показание: решает пользователь
@@ -4150,6 +4159,22 @@ async function syncOnce(cfg){
       conf++;
     }
   });
+
+  // Пустые стандартные строки справочника (i1…i13), у которых есть такая же по названию строка со значением, — лишние
+  // дубли: чистая установка получила чужие настоящие строки и осталась со своими пустыми. Убираем у себя и в общем файле.
+  // Строки, которые правили (время изменения не нулевое), и строки без пары по названию не трогаем.
+  (function(){
+    var norm = function(x){ return String(x||"").trim().toLowerCase(); }, real = {};
+    (nd.info||[]).forEach(function(r){ if(String(r.value||"").trim()) real[norm(r.label)] = 1; });
+    (nd.info||[]).slice().forEach(function(r){
+      var iid = "i:"+r.id;
+      if(!/^i([1-9]|1[0-3])$/.test(String(r.id))) return;
+      if(String(r.value||"").trim() || (nd.mods[iid]||0)!==0 || !real[norm(r.label)]) return;
+      removeItem(nd, iid);
+      if(R.items[iid]) delete R.items[iid];
+      R.purged[iid] = Date.now(); delete known[iid]; del++;
+    });
+  })();
 
   // порядок строк «Информация по квартире»
   if(nd._infoOrder){
