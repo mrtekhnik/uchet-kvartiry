@@ -2170,7 +2170,7 @@ function renderMain(){
     return svcTotalsForMonth(m, qty);
   }
 
-  document.getElementById("svcSub").textContent = keysText(modeKeys(svcMode)) + ((svcMode==="month" && m && m.monthPaid===1) ? " · ✓ оплачено" : (svcMode==="month" && m && m.monthPaid===0 ? " · ○ ждёт оплаты" : ""));
+  document.getElementById("svcSub").textContent = keysText(modeKeys(svcMode)) + ((svcMode==="month" && m && m.monthPaid===1) ? " · ✓ оплачено" : (svcMode==="month" && m && m.monthPaid===0 && mKey<todayMonthKey() ? " · ○ ждёт оплаты" : ""));
   document.getElementById("donutSub").textContent = keysText(modeKeys(donutMode));
   var svcBars = svcForMode(svcMode);
   var maxSvc = Math.max.apply(null, svcBars.map(function(s){return s.val;}).concat([1]));
@@ -3204,7 +3204,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.99";
+var APP_VERSION = "2.0";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4455,17 +4455,19 @@ function renderPaidChips(){
   var btn = document.getElementById("monthPaidBtn");
   btn.style.display = hasAnyData(m) ? "" : "none";
   var st = m ? m.monthPaid : null;
+  var waiting = st===0 && key<todayMonthKey();   // «ждёт оплаты» — только за прошлые месяцы: за декабрь платят в январе
   btn.classList.toggle("on", st===1);
-  btn.classList.toggle("wait", st===0);
-  btn.textContent = st===1 ? "✓ Оплачено" : (st===0 ? "○ Ждёт оплаты" : "○ Оплачено?");
+  btn.classList.toggle("wait", waiting);
+  btn.textContent = st===1 ? "✓ Оплачено" : (waiting ? "○ Ждёт оплаты" : "○ Оплачено?");
 }
 function renderSentChip(){
   var key = inputMonthEl.value, m = data.monthly[key], btn = document.getElementById("monthSentBtn");
   btn.style.display = hasReadings(m) ? "" : "none";
   var st = m ? m.monthSent : null;
+  var waiting = st===0 && key<todayMonthKey();
   btn.classList.toggle("on", st===1);
-  btn.classList.toggle("wait", st===0);
-  btn.textContent = st===1 ? "✓ Показания переданы" : (st===0 ? "○ Показания не переданы" : "○ Показания переданы?");
+  btn.classList.toggle("wait", waiting);
+  btn.textContent = st===1 ? "✓ Показания переданы" : (waiting ? "○ Показания не переданы" : "○ Показания переданы?");
 }
 document.getElementById("monthSentBtn").addEventListener("click", function(){
   var key = inputMonthEl.value, m = data.monthly[key];
