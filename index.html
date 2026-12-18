@@ -2087,10 +2087,10 @@ function renderReminders(){
   // месяцы, у которых внесена оплата, но нет отметки «оплачено» (только помеченные как «ждёт оплаты»)
   monthKeys().slice(-3).reverse().forEach(function(k){
     var mm = data.monthly[k];
-    if(mm.monthPaid===0 && monthTotal(mm)>0) lines.push("Ждёт оплаты за "+monthFullLabel(k)+": "+fmt(monthTotal(mm)));
+    if(k<curKey && mm.monthPaid===0 && monthTotal(mm)>0) lines.push("Ждёт оплаты за "+monthFullLabel(k)+": "+fmt(monthTotal(mm)));   // оплата и передача за месяц — в следующем месяце, текущий не напоминаем
   });
   // показания внесены, но не отмечены как переданные — только последний такой месяц
-  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return k<curKey && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
   if(sentK) lines.push("Передать показания за "+monthFullLabel(sentK));
   // резервная копия: раз в 30 дней, если нет ни свежей копии, ни свежей синхронизации с GitHub
   try{
@@ -3204,7 +3204,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "1.98";
+var APP_VERSION = "1.99";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3982,11 +3982,11 @@ function buildReminderItems(now){
   last3.forEach(function(k){
     var mm = data.monthly[k];
     if(mm && mm.monthPaid===1) return;
-    if(mm && mm.monthPaid===0 && monthTotal(mm)>0) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), first);
+    if(mm && k<curKey && mm.monthPaid===0 && monthTotal(mm)>0) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), first);
     else if(k===prevKey && !allPaymentsFilled(mm)) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), remDate(y, mo, 10));
   });
   // показания внесены, но не переданы — последний такой месяц из трёх последних
-  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return k<curKey && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
   if(sentK) add("send", sentK, "Передать показания за "+monthFullLabel(sentK), first);
   return items;
 }

@@ -1,0 +1,35 @@
+// Напоминания «ждёт оплаты» и «передать показания»: только за прошлые месяцы. node tools/rem2_test.js (сервер 8780 из корня)
+const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(c?'  ok  ':'  FAIL',m);if(!c)fails++;};
+const DATA={monthly:{
+ '2026-11':{gasReading:1000,gasPayment:100,deliveryPayment:60,elReading:5000,elPayment:200,waterReading:300,waterPayment:80,rent:120,monthPaid:1,monthSent:1},
+ '2026-12':{waterReading:305,deliveryPayment:63,rent:118,monthPaid:0,monthSent:0}},
+ extra:[],categories:['Аренда'],eventCategories:['Другое'],events:[],info:[]};
+function api(st){return async route=>{const r=route.request(),u=new URL(r.url());
+ if(!u.pathname.includes('/contents/reminders/uchet-kvartiry.json'))return route.fulfill({status:404,body:'{}'});
+ if(r.method()==='GET'){if(!st.file)return route.fulfill({status:404,contentType:'application/json',body:'{"message":"Not Found"}'});return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sha:st.sha,content:Buffer.from(st.file).toString('base64')})});}
+ const b=JSON.parse(r.postData());st.file=Buffer.from(b.content,'base64').toString('utf8');st.sha='s1';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({content:{sha:'s1'}})});};}
+async function run(b,date){const st={};const ctx=await b.newContext({viewport:{width:393,height:873}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.clock.install({time:new Date(date)});await p.route('https://api.github.com/**',api(st));
+ await p.goto('http://localhost:8780/index.html');
+ await p.evaluate(d=>{localStorage.setItem('utilityTrackerData_v1',JSON.stringify(d));localStorage.setItem('mrtekhnik.sync',JSON.stringify({repo:'mrtekhnik/sync',token:'t'}));localStorage.setItem('utilityTrackerFirstSeen_v1',String(Date.now()));},DATA);
+ await p.reload();await p.clock.runFor(4000);await p.waitForTimeout(300);
+ const banner=await p.evaluate(()=>document.getElementById('reminderCard').style.display==='none'?'':document.getElementById('reminderList').innerText);
+ const bot=st.file?JSON.parse(st.file).items.map(i=>i.id.split(':')[1]+'|'+i.text):[];
+ await ctx.close();return {banner,bot,errs};}
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});
+console.log('=== 19 декабря 2026: декабрь ещё идёт');
+let r=await run(b,'2026-12-19T10:00:00+02:00');console.log('   баннер:',JSON.stringify(r.banner),'| бот:',r.bot);
+ok(!/Ждёт оплаты за декабрь/.test(r.banner),'нет «Ждёт оплаты за декабрь»');
+ok(!/Передать показания за декабрь/.test(r.banner),'нет «Передать показания за декабрь»');
+ok(!r.bot.some(x=>/^pay-2026-12|^send-2026-12/.test(x)),'в файле для бота нет pay/send за декабрь');
+ok(/воды за декабрь/.test(r.banner)===false,'вода внесена — напоминания о воде нет');
+ok(r.errs.length===0,'без ошибок JS');
+console.log('=== 2 января 2027: декабрь закончился');
+r=await run(b,'2027-01-02T10:00:00+02:00');console.log('   баннер:',JSON.stringify(r.banner),'| бот:',r.bot);
+ok(/Ждёт оплаты за декабрь 2026/.test(r.banner),'«Ждёт оплаты за декабрь 2026» появилось');
+ok(/Передать показания за декабрь 2026/.test(r.banner),'«Передать показания за декабрь 2026» появилось');
+ok(r.bot.some(x=>/^pay-2026-12/.test(x))&&r.bot.some(x=>/^send-2026-12/.test(x)),'в файле для бота есть pay и send за декабрь');
+ok(r.errs.length===0,'без ошибок JS');
+console.log('=== 5 декабря 2026: ноябрь оплачен и передан — тишина по ноябрю');
+r=await run(b,'2026-12-05T10:00:00+02:00');ok(!/ноябрь/.test(r.banner.toLowerCase())||/показания газа и электро за ноябрь/.test(r.banner.toLowerCase())===false,'про ноябрь, который закрыт, не напоминает: '+JSON.stringify(r.banner));
+await b.close();console.log(fails?`ПРОВАЛЕНО: ${fails}`:'ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ');process.exit(fails?1:0);})();
