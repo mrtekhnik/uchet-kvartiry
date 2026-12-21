@@ -78,7 +78,7 @@
   }
   .card h2{
     font-size:calc(13px * var(--fs) * var(--hs, 1));text-transform:uppercase;letter-spacing:.06em;
-    color:var(--muted);margin:0 0 10px;font-weight:700;
+    color:var(--primary-ink);margin:0 0 10px;font-weight:700;
   }
   .reminder-card{
     background:var(--rem-bg);border-color:var(--rem-line);padding:10px 14px;
@@ -418,7 +418,7 @@
   .fold-card.folded .fold-head::after{transform:rotate(-90deg);}
   .fold-card:not(.folded) > .fold-head{margin-bottom:10px;}
   .fold-card.folded > *:not(.fold-head){display:none !important;}
-  .set-sec{font-size:calc(14px * (1 + (var(--fs) - 1) * .4) * var(--hs, 1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px;}
+  .set-sec{font-size:calc(14px * (1 + (var(--fs) - 1) * .4) * var(--hs, 1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-ink);margin:14px 0 6px;}
   .lock-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
   .lock-box{width:100%;max-width:360px;text-align:center;}
   .lock-ico{font-size:calc(44px * var(--fs));}
@@ -3205,7 +3205,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.2";
+var APP_VERSION = "2.3";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);

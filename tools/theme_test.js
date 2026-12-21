@@ -33,6 +33,7 @@ for(const [name,prefs] of [['бирюзовая тема, свой фон',{bg:'
  const sheet=await css('#settingsSheetBg .sheet','backgroundColor'),card=await css('.set-card','backgroundColor');
  ok(sheet===toRgb(root.bg),'фон окна настроек = выбранный фон '+root.bg+' ('+sheet+')');
  ok(card===toRgb(root.surface),'плашки в настройках — цвета поверхности '+root.surface+' ('+card+')');
+ ok(await css('.set-sec','color')===await p.evaluate(()=>{const e=document.createElement('i');e.style.color=getComputedStyle(document.documentElement).getPropertyValue('--primary-ink');document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c;}),'заглавия настроек — цвет primary-ink');
  // текст: основной и вторичный не серые
  const mu=rgb(await p.evaluate(()=>getComputedStyle(document.querySelector('.set-sec')||document.body).color));
  ok(errs.length===0,'без ошибок JS');await p.close();}
