@@ -23,7 +23,7 @@
     --bg:#F3F6F5;
     --surface:#FFFFFF;
     --ink:#16323A;
-    --muted:#3F666B;
+    --muted:#52747A;
     --line:#E1E8E7;
     --primary:#155A5F;
     --primary-ink:#0E4145;
@@ -3205,7 +3205,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.3";
+var APP_VERSION = "2.4";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3483,13 +3483,13 @@ function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)
 var THEMES = {
   teal:  {name:"Бирюзовая", dark:false, dots:["#155A5F","#F3F6F5","#E2963A"], vars:{}},
   blue:  {name:"Синяя", dark:false, dots:["#1F4E9C","#F2F5FA","#E2963A"], vars:{
-    "--bg":"#F2F5FA","--ink":"#1B2A41","--muted":"#3F5A85","--line":"#DDE5F0","--primary":"#1F4E9C","--primary-ink":"#163A75","--primary-soft":"#E3EBF8","--bar-bg":"#B4C6E4"}},
+    "--bg":"#F2F5FA","--ink":"#1B2A41","--muted":"#506B87","--line":"#DDE5F0","--primary":"#1F4E9C","--primary-ink":"#163A75","--primary-soft":"#E3EBF8","--bar-bg":"#B4C6E4"}},
   warm:  {name:"Тёплая", dark:false, dots:["#8A5A2B","#F8F4EE","#C98A3A"], vars:{
-    "--bg":"#F8F4EE","--ink":"#3A2A1B","--muted":"#6B5231","--line":"#E8DECF","--primary":"#8A5A2B","--primary-ink":"#5E3B17","--primary-soft":"#F3E7D8","--bar-bg":"#DCC3A3","--toast-bg":"#3A2A1B"}},
+    "--bg":"#F8F4EE","--ink":"#3A2A1B","--muted":"#786241","--line":"#E8DECF","--primary":"#8A5A2B","--primary-ink":"#5E3B17","--primary-soft":"#F3E7D8","--bar-bg":"#DCC3A3","--toast-bg":"#3A2A1B"}},
   violet:{name:"Лавандовая", dark:false, dots:["#5B4BA8","#F5F3FA","#E2963A"], vars:{
-    "--bg":"#F5F3FA","--ink":"#27224A","--muted":"#504A8A","--line":"#E4E0F0","--primary":"#5B4BA8","--primary-ink":"#41337F","--primary-soft":"#E9E5F6","--bar-bg":"#C3BAE4","--toast-bg":"#27224A"}},
+    "--bg":"#F5F3FA","--ink":"#27224A","--muted":"#5F5A8C","--line":"#E4E0F0","--primary":"#5B4BA8","--primary-ink":"#41337F","--primary-soft":"#E9E5F6","--bar-bg":"#C3BAE4","--toast-bg":"#27224A"}},
   dark:  {name:"Тёмная", dark:true, dots:["#2E8C93","#121A1C","#E8B96A"], vars:{
-    "--bg":"#121A1C","--surface":"#1B2528","--ink":"#E6EEEE","--muted":"#A9C6CA","--line":"#2B3A3D","--primary":"#1F6E75","--primary-ink":"#8FD3D8","--primary-soft":"#223C3F",
+    "--bg":"#121A1C","--surface":"#1B2528","--ink":"#E6EEEE","--muted":"#9EB5B9","--line":"#2B3A3D","--primary":"#1F6E75","--primary-ink":"#8FD3D8","--primary-soft":"#223C3F",
     "--accent":"#E8B96A","--accent-ink":"#E8B96A","--input-bg":"#222F32","--nav-bg":"#1B2528","--rem-bg":"#3A3220","--rem-line":"#5A4A22","--bar-bg":"#3C5558",
     "--placeholder":"#5C6E71","--toast-bg":"#2E3F43","--danger-soft":"#3A2224","--danger":"#E36B6E"}}
 };
