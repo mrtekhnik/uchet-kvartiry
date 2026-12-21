@@ -13,8 +13,8 @@
 <style>
   :root{
     --fs:1;
-    --input-bg:#FFFFFF;
-    --input-line:color-mix(in srgb, var(--ink) 56%, var(--surface));
+    --input-bg:var(--bg);
+    --input-line:transparent;
     --nav-bg:#FFFFFF;
     --rem-bg:#FBF3E3;
     --rem-line:#F0DDB0;
@@ -3206,7 +3206,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.5";
+var APP_VERSION = "2.6";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3491,7 +3491,7 @@ var THEMES = {
     "--bg":"#F5F3FA","--ink":"#27224A","--muted":"#5F5A8C","--line":"#E4E0F0","--primary":"#5B4BA8","--primary-ink":"#41337F","--primary-soft":"#E9E5F6","--bar-bg":"#C3BAE4","--toast-bg":"#27224A"}},
   dark:  {name:"Тёмная", dark:true, dots:["#2E8C93","#121A1C","#E8B96A"], vars:{
     "--bg":"#121A1C","--surface":"#1B2528","--ink":"#E6EEEE","--muted":"#9EB5B9","--line":"#2B3A3D","--primary":"#1F6E75","--primary-ink":"#8FD3D8","--primary-soft":"#223C3F",
-    "--accent":"#E8B96A","--accent-ink":"#E8B96A","--input-bg":"#222F32","--nav-bg":"#1B2528","--rem-bg":"#3A3220","--rem-line":"#5A4A22","--bar-bg":"#3C5558",
+    "--accent":"#E8B96A","--accent-ink":"#E8B96A","--nav-bg":"#1B2528","--rem-bg":"#3A3220","--rem-line":"#5A4A22","--bar-bg":"#3C5558",
     "--placeholder":"#5C6E71","--toast-bg":"#2E3F43","--danger-soft":"#3A2224","--danger":"#E36B6E"}}
 };
 var BG_LIGHT = [["","По теме"],["#FFFFFF","Белый"],["#ECEFF1","Серый"],["#FAF6EC","Кремовый"],["#E8F3EE","Мятный"],["#E6F0FA","Голубой"]];
