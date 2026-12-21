@@ -28,6 +28,12 @@ for(const [name,prefs] of [['бирюзовая тема, свой фон',{bg:'
  console.log('   тона:',JSON.stringify(Object.fromEntries(Object.entries(tones).map(([k,v])=>[k,v.join(',')]))));
  ok(Object.keys(tones).length===1,'все вторичные кнопки одного тона');
  ok(Object.keys(tones)[0]===toRgb(root.soft),'этот тон — «мягкий» цвет темы '+root.soft);
+ // поля ввода не сливаются: рамка поля против фона карточки >= 3:1
+ await p.click('.tab-btn[data-tab="input"]');await p.waitForTimeout(250);
+ const bc=await p.evaluate(()=>{const lum=c=>{const k=c.indexOf('color(')===0?1:255;const v=c.match(/[\d.]+/g).slice(c.indexOf('color(')===0?0:0,3).map(x=>x/k).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2];};
+  const e=document.querySelector('.field input, .field select');const cs=getComputedStyle(e);const sf=getComputedStyle(e.closest('.card')||document.body).backgroundColor;
+  const a=lum(cs.borderTopColor),b=lum(sf);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
+ ok(bc>=3,'рамка поля ввода контрастна фону карточки ('+bc.toFixed(2)+':1)');
  // настройки: фон за плашками, плашки белые (поверхность)
  await p.click('#gearBtn');await p.waitForTimeout(400);
  const sheet=await css('#settingsSheetBg .sheet','backgroundColor'),card=await css('.set-card','backgroundColor');
