@@ -30,7 +30,9 @@ ok(await p.$('#mainEditMonthBtn')!==null&&await vis('#mainEditMonthBtn'),'зна
 const px=[];for(const m of ['month','year','range']){await p.click('#segSvc [data-mode='+m+']');await p.waitForTimeout(200);px.push(await p.evaluate(()=>{const r=document.getElementById('mainEditMonthBtn').getBoundingClientRect(),q=document.getElementById('segSvc').getBoundingClientRect();return Math.round(r.left)+'/'+Math.round(r.top)+'/'+Math.round(q.left);}));}
 ok(px[0]===px[1]&&px[1]===px[2],'✏ и переключатель на одном месте во всех режимах ('+px.join(' ; ')+')');
 await p.click('#segSvc [data-mode=month]');await p.waitForTimeout(200);
-ok(await p.evaluate(()=>{const e=document.getElementById('mainEditMonthBtn').getBoundingClientRect(),c=document.querySelector('[data-card=services]').getBoundingClientRect();return e.right<=c.right-8&&e.left>c.left;}),'✏ внутри карточки справа');
+ok(await p.evaluate(()=>{const e=document.getElementById('mainEditMonthBtn').getBoundingClientRect(),h=document.querySelector('[data-card=services] h2').getBoundingClientRect(),c=document.querySelector('[data-card=services]').getBoundingClientRect();return e.right<=c.right-8&&e.left>c.left&&Math.abs(e.top-h.top)<12;}),'✏ в строке заголовка «Услуги», внутри карточки');
+ok(await p.$eval('#mainBackToTodayBtn',e=>{const c=getComputedStyle(e),pr=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();return e.classList.contains('is-cur')?c.color==='rgb(255, 255, 255)':true;}),'активная «Текущий/Прошлый» — белый текст на тёмном');
+ok(await p.evaluate(()=>{const e=document.querySelector('.btn-secondary.is-cur')||document.getElementById('mainBackToPrevBtn');e.classList.add('is-cur');const a=getComputedStyle(e).backgroundColor,s=getComputedStyle(document.querySelector('#segSvc .seg-btn.active')).backgroundColor;return a===s;}),'цвет активной «Текущий/Прошлый» = цвет активных переключателей');
 const hm=await p.evaluate(()=>({tile:document.querySelector('.kpi').getBoundingClientRect().height,gap:(()=>{const c=[...document.querySelectorAll('#tab-main > [data-card]')].filter(x=>x.offsetParent);return c[1].getBoundingClientRect().top-c[0].getBoundingClientRect().bottom;})()}));
 ok(hm.tile<=66,'плитка не растянута: '+hm.tile+' px (в «Накоплениях» около 58)');ok(hm.gap<=16,'зазор между карточками '+hm.gap+' px (в «Накоплениях» около 15)');
 await p.click('#mainEditMonthBtn');await p.waitForTimeout(400);
@@ -73,6 +75,11 @@ await p.close();
 console.log('== масштаб шрифта');
 const fz=async f=>{const q=await open({font:f});const v=await q.$eval('#svcMonthBars .bl-top',e=>parseFloat(getComputedStyle(e).fontSize));await q.close();return v;};
 const a=await fz('1'),c=await fz('1.3');ok(a===16&&Math.abs(c-20.8)<.2,'строка услуги масштабируется: '+a+' → '+c+' px');
+console.log('== крупный шрифт');
+for(const f of ['1','1.3']){const q=await open({font:f,m27:1});
+ const r=await q.evaluate(()=>{const bad=[];document.querySelectorAll('#tab-main [data-card] button, #tab-main [data-card] h2, #tab-main [data-card] .seg, #tab-main [data-card] input, #tab-main [data-card] select').forEach(e=>{const x=e.getBoundingClientRect(),c=e.closest('[data-card]').getBoundingClientRect();if(x.width&&(x.right>c.right-2||x.left<c.left))bad.push(e.id||e.className||e.tagName);});const s=document.getElementById('svcSub');return {bad:bad,ell:getComputedStyle(s).textOverflow,cut:s.scrollWidth>s.clientWidth+1};});
+ ok(r.bad.length===0,'шрифт '+f+': ничего не вылезает за карточку '+JSON.stringify(r.bad));ok(r.ell!=='ellipsis'&&!r.cut,'шрифт '+f+': подзаголовок «Услуг» (с «✓ оплачено») не обрезается');
+ await q.close();}
 console.log('== напоминания (две и больше строк свёрнуты)');
 p=await open({},'2026-12-22T10:00:00');
 const rs=await p.evaluate(()=>({sum:document.getElementById('reminderSum').style.display,txt:document.getElementById('reminderSumTxt').textContent,list:getComputedStyle(document.getElementById('reminderList')).display}));

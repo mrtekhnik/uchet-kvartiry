@@ -591,7 +591,7 @@
   [data-card=period] .field input,[data-card=period] .field select{padding:9px 12px;}
   [data-card=period] .inline-row{margin-top:10px !important;flex-wrap:nowrap;gap:8px;}
   [data-card=period] .inline-row .btn-secondary{flex:1 1 0;padding:9px 6px;white-space:nowrap;}
-  .btn-secondary.is-cur{background:var(--surface);color:var(--muted);}
+  .btn-secondary.is-cur{background:var(--primary);color:#fff;border-color:var(--primary);}
   /* напоминания: сворачиваемая строка */
   .reminder-sum{width:100%;background:none;display:flex;justify-content:space-between;align-items:center;font-size:calc(15px * var(--fs));font-weight:700;color:var(--accent-ink);padding:2px 0;}
   .reminder-card.collapsed #reminderList{display:none;}
@@ -599,13 +599,14 @@
   /* значок i и подсказка; значок «ввести» */
   .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
   .ibtn.on{background:var(--primary);color:#fff;}
-  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
-  .head-right{display:flex;align-items:center;gap:6px;flex:none;}
-  [data-card=services] .card-head{flex-wrap:nowrap;gap:8px;}
-  [data-card=services] .card-head > div:first-child{min-width:0;flex:1 1 auto;}
-  [data-card=services] h2{white-space:nowrap;}
-  [data-card=services] .card-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  [data-card=services] .seg-btn{padding:7px 7px;}
+  [data-card=services] .card-head{flex-wrap:wrap;gap:8px;align-items:center;}
+  [data-card=services] .card-head .seg{margin-left:auto;}
+  .svc-sub{margin:2px 0 10px;}
+  [data-card=services] .seg-btn{padding:7px 7px;font-size:calc(13.5px * var(--fs));}
+  [data-card=services] h2 .ibtn,[data-card=services] h2 .icon-btn{margin-left:4px;}
+  [data-card=services] .card-head h2{flex:0 1 auto;}
+  .period-row2{grid-template-columns:1.5fr 1fr !important;}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
   .card-head .seg-btn{padding:7px 8px;}
   .card-head .card-sub{font-size:calc(13px * var(--fs));}
   .tip{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary-ink);font-size:calc(14px * var(--fs));line-height:1.4;}
@@ -708,13 +709,14 @@
 
       <div data-card="services" class="card">
         <div class="card-head">
-          <div><h2 style="margin:0">Услуги <button type="button" class="ibtn" data-tip="Под полосой — изменение к прошлому месяцу: сумма и расход. Справа от суммы — доля в расходах." aria-label="Справка">i</button></h2><div class="card-sub" id="svcSub"></div></div>
-          <div class="head-right"><div class="seg" id="segSvc">
+          <h2 style="margin:0">Услуги <button type="button" class="ibtn" data-tip="Под полосой — изменение к прошлому месяцу: сумма и расход. Справа от суммы — доля в расходах." aria-label="Справка">i</button><button type="button" class="icon-btn" id="mainEditMonthBtn" aria-label="Ввести данные" title="Ввести данные">✏️</button></h2>
+          <div class="seg" id="segSvc">
             <button class="seg-btn active" data-mode="month">Месяц</button>
             <button class="seg-btn" data-mode="year">Год</button>
             <button class="seg-btn" data-mode="range">Период</button>
-          </div><button type="button" class="icon-btn" id="mainEditMonthBtn" aria-label="Ввести данные" title="Ввести данные">✏️</button></div>
+          </div>
         </div>
+        <div class="card-sub svc-sub" id="svcSub"></div>
         <div class="bar-list" id="svcMonthBars"></div>
       </div>
 
@@ -3280,7 +3282,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.9";
+var APP_VERSION = "3.0";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
