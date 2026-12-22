@@ -3296,7 +3296,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.4";
+var APP_VERSION = "3.5";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3587,7 +3587,8 @@ var THEMES = {
 };
 var BG_LIGHT = [["","По теме"],["#FFFFFF","Белый"],["#ECEFF1","Серый"],["#FAF6EC","Кремовый"],["#E8F3EE","Мятный"],["#E6F0FA","Голубой"]];
 var BG_DARK  = [["","По теме"],["#000000","Чёрный"],["#1E1E1E","Графит"],["#0F1626","Тёмно-синий"],["#0F1F18","Тёмно-зелёный"]];
-var FONT_SIZES = [["0.95","A−"],["1","A"],["1.07","A+"],["1.14","A+2"],["1.21","A++"]];
+var FONT_SIZES = [["0.95","A−"],["1","A"],["1.05","A+"],["1.1","A+2"],["1.15","A++"]];
+var FONT_OLD = {"1.07":"1.05","1.14":"1.1","1.21":"1.15"};   // ступени версии 3.4
 var HEAD_SIZES = [["0.9","Мелкие"],["1","Обычные"],["1.133","Средние"],["1.267","Крупные"],["1.4","Очень крупные"]];
 function nearestSize(list, v){ var x = parseFloat(v)||1, best = list[0][0], bd = 9; list.forEach(function(o){ var d = Math.abs(parseFloat(o[0])-x); if(d < bd - 1e-9){ bd = d; best = o[0]; } }); return best; }
 var CARD_LIST = [["reminders","Напоминания"],["period","Период"],["kpi","Показатели"],["services","Услуги"],
@@ -3687,7 +3688,7 @@ function applyPrefs(){
   Object.keys(th.vars).forEach(function(v){ root.style.setProperty(v, th.vars[v]); });
   if(prefs.bg) root.style.setProperty("--bg", prefs.bg);
   applyContrast(root, th.dark);
-  prefs.font = nearestSize(FONT_SIZES, prefs.font); prefs.head = nearestSize(HEAD_SIZES, prefs.head);   // старые значения переходят на ближайшую ступень
+  prefs.font = nearestSize(FONT_SIZES, FONT_OLD[prefs.font] || prefs.font); prefs.head = nearestSize(HEAD_SIZES, prefs.head);   // старые значения переходят на ближайшую ступень
   root.style.setProperty("--fs", prefs.font);
   root.style.setProperty("--hs", prefs.head);
   ["narrow","mid","wide","full"].forEach(function(w){ document.body.classList.toggle("w-"+w, prefs.width===w); });
