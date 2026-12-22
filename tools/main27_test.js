@@ -43,8 +43,12 @@ const off=await p.evaluate(()=>{const o=c=>{const card=document.querySelector('[
 ok(Math.abs(off.period-off.kpi)<=1.5,'верх «Показателей» по высоте как у «Периода» ('+off.kpi+' и '+off.period+' px до содержимого)');
 ok(off.gap>=14,'зазор между ⓘ и ✏: '+off.gap+' px');
 await p.click('#kpiMoreBtn');
-const kp=await p.evaluate(()=>({open:document.getElementById('kpiMore').classList.contains('open'),ex:document.getElementById('kpiMoreBtn').getAttribute('aria-expanded'),inline:document.querySelector('[data-card=kpi] h2').contains(document.getElementById('kpiMoreBtn')),txt:document.getElementById('kpiMoreBtn').textContent}));
-ok(kp.open&&kp.ex==='true'&&kp.inline&&kp.txt==='⋯','«⋯» в строке заголовка открывает «Ещё» и не меняет текст');
+const kp=await p.evaluate(()=>({gap:Math.round(document.querySelector('.kpi-grid').getBoundingClientRect().top-document.getElementById('kpiMoreBtn').getBoundingClientRect().bottom),right:Math.abs(document.querySelector('.kpi-grid').getBoundingClientRect().right-document.getElementById('kpiMoreBtn').getBoundingClientRect().right),open:document.getElementById('kpiMore').classList.contains('open'),ex:document.getElementById('kpiMoreBtn').getAttribute('aria-expanded'),inline:document.querySelector('.kpi-head').contains(document.getElementById('kpiMoreBtn')),txt:document.getElementById('kpiMoreBtn').textContent}));
+ok(kp.open&&kp.ex==='true'&&kp.inline,'«⋯» в строке заголовка открывает «Ещё»');
+ok(kp.gap>=5&&kp.right<=1,'«⋯» у правого края и не касается плиток: зазор '+kp.gap+' px');
+const eq=await p.evaluate(()=>{const h=q=>Math.round(document.querySelector(q).getBoundingClientRect().height),m=c=>{const k=document.querySelector('[data-card='+c+']').getBoundingClientRect(),t=document.querySelector('[data-card='+c+'] h2').getBoundingClientRect();return (t.top+t.bottom)/2-k.top};return {f:[h('#mainMonth'),h('#mainYear')],b:[h('#mainBackToTodayBtn'),h('#mainBackToPrevBtn'),h('#mainRangeToggle')],t:['period','kpi','services'].map(m)}});
+ok(new Set(eq.f).size===1&&new Set(eq.b).size===1,'поля и кнопки «Периода» одной высоты: '+eq.f+' / '+eq.b);
+ok(Math.max(...eq.t)-Math.min(...eq.t)<=1.5,'заголовки трёх карточек на одной высоте: '+eq.t);
 await p.click('#kpiMoreBtn');
 console.log('== динамика');
 ok(await p.$('#trendPresetsBtn')===null,'кнопки «Периоды ▸» нет');

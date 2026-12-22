@@ -603,14 +603,21 @@
   [data-card=services] .card-head .seg{margin-left:auto;}
   .svc-sub{margin:2px 0 10px;}
   [data-card=services] .seg-btn{padding:7px 7px;font-size:calc(13.5px * var(--fs));}
-  [data-card=services] h2 .ibtn{margin-left:4px;}
+  [data-card=services] h2 .ibtn{margin-left:9px;}
   [data-card=services] h2 .icon-btn{margin-left:16px;}
-  /* «Показатели»: «⋯» значком рядом с заголовком, верх как у «Периода» */
-  .kpi-head{align-items:center;min-height:30px;}
-  #kpiMoreBtn{margin-left:16px;font-size:16px;}
-  #kpiMoreBtn.on{background:var(--primary);color:#fff;border-color:var(--primary);}
+  /* шапки карточек «Период», «Показатели», «Услуги»: одна высота строки (28) и один зазор до содержимого (6) */
+  [data-card=period],[data-card=kpi],[data-card=services]{padding-top:8px;}
+  .kpi-head .icon-btn,[data-card=services] .card-head .icon-btn{height:28px;}
+  [data-card=services] .card-head .seg-btn{padding-top:4px;padding-bottom:4px;}
+  [data-card=period] > h2,.kpi-head,[data-card=services] .card-head{min-height:28px;display:flex;align-items:center;margin:0 0 6px !important;}
+  .kpi-head{justify-content:space-between;}
+  .kpi-head h2,[data-card=services] .card-head h2{display:flex;align-items:center;}
   [data-card=kpi] .kpi-grid{margin-top:0 !important;}
-  [data-card=kpi] .kpi-head{margin-bottom:0;margin-top:0;}
+  #kpiMoreBtn{flex:none;margin:0;color:var(--primary-ink);}
+  #kpiMoreBtn.on{background:var(--primary);color:#fff;border-color:var(--primary);}
+  /* поля и кнопки «Периода» одной высоты */
+  [data-card=period] .period-row2 input,[data-card=period] .period-row2 select{height:calc(42px * var(--fs));padding-top:0;padding-bottom:0;}
+  [data-card=period] > .inline-row .btn-secondary{height:calc(36px * var(--fs));padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center;}
   [data-card=services] .card-head h2{flex:0 1 auto;}
   .period-row2{grid-template-columns:1.5fr 1fr !important;}
   .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
@@ -699,7 +706,8 @@
 
       <div data-card="kpi" class="card">
         <div class="kpi-head">
-          <h2 style="margin:0">Показатели <button class="icon-btn" id="kpiMoreBtn" data-toggle="kpiMore" data-noarrow="1" aria-label="Ещё" aria-expanded="false">⋯</button></h2>
+          <h2 style="margin:0">Показатели</h2>
+          <button class="icon-btn" id="kpiMoreBtn" data-toggle="kpiMore" data-noarrow="1" aria-label="Ещё" title="Ещё" aria-expanded="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></button>
         </div>
         <div class="kpi-grid" style="margin-top:10px">
           <div class="kpi"><div class="label">За месяц</div><div class="value" id="kpiMonth">—</div></div>
@@ -3288,7 +3296,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.2";
+var APP_VERSION = "3.3";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
