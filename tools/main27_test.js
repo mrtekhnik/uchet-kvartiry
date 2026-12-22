@@ -85,9 +85,9 @@ ok(await p.$eval('[data-card=kpi]',e=>getComputedStyle(e).boxShadow==='none'),'�
 await p.close();
 console.log('== масштаб шрифта');
 const fz=async f=>{const q=await open({font:f});const v=await q.$eval('#svcMonthBars .bl-top',e=>parseFloat(getComputedStyle(e).fontSize));await q.close();return v;};
-const a=await fz('1'),c=await fz('1.3');ok(a===16&&Math.abs(c-20.8)<.2,'строка услуги масштабируется: '+a+' → '+c+' px');
+const a=await fz('1'),c=await fz('1.3'),m=await fz('0.9');ok(a===15&&Math.abs(c-18.15)<.1&&Math.abs(m-14.25)<.1,'ступени шрифта, старые 1.3 и 0.9 переходят на 1.21 и 0.95: '+m+' / '+a+' → '+c+' px');
 console.log('== крупный шрифт');
-for(const f of ['1','1.3']){const q=await open({font:f,m27:1});
+for(const f of ['0.95','1','1.07','1.14','1.21']){const q=await open({font:f,m27:1});
  const r=await q.evaluate(()=>{const bad=[];document.querySelectorAll('#tab-main [data-card] button, #tab-main [data-card] h2, #tab-main [data-card] .seg, #tab-main [data-card] input, #tab-main [data-card] select').forEach(e=>{const x=e.getBoundingClientRect(),c=e.closest('[data-card]').getBoundingClientRect();if(x.width&&(x.right>c.right-2||x.left<c.left))bad.push(e.id||e.className||e.tagName);});const s=document.getElementById('svcSub');return {bad:bad,ell:getComputedStyle(s).textOverflow,cut:s.scrollWidth>s.clientWidth+1};});
  ok(r.bad.length===0,'шрифт '+f+': ничего не вылезает за карточку '+JSON.stringify(r.bad));ok(r.ell!=='ellipsis'&&!r.cut,'шрифт '+f+': подзаголовок «Услуг» (с «✓ оплачено») не обрезается');
  await q.close();}
