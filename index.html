@@ -461,7 +461,6 @@
   .bg-custom-row input[type=color]{width:48px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;}
   .bg-custom-row .btn-chip{flex:none;}
   .font-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
-  .font-seg.con-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg.sh-seg{grid-template-columns:repeat(4,1fr);}
   .rgb-row{display:flex;align-items:center;gap:6px;margin-top:10px;}
   .rgb-row label{display:flex;align-items:center;gap:4px;font-weight:700;font-size:calc(13px * var(--fs));color:var(--muted);}
@@ -1089,10 +1088,6 @@
       <div class="bg-grid" id="bgGrid"></div>
       <div class="bg-custom-row"><span>Свой цвет</span><input type="color" id="bgCustom" title="Свой цвет"><button type="button" class="btn-chip" id="bgReset">Сбросить</button></div>
       <div class="rgb-row"><label>R<input type="number" id="bgR" min="0" max="255" inputmode="numeric"></label><label>G<input type="number" id="bgG" min="0" max="255" inputmode="numeric"></label><label>B<input type="number" id="bgB" min="0" max="255" inputmode="numeric"></label><label class="hex">#<input type="text" id="bgHex" autocapitalize="characters" spellcheck="false"></label></div>
-      <div class="set-sec">Контраст текста</div>
-      <div class="font-seg con-seg" id="tconSeg"></div>
-      <div class="set-sec">Контраст окон</div>
-      <div class="font-seg con-seg" id="wconSeg"></div>
       <div class="set-sec">Тени окон</div>
       <div class="font-seg sh-seg" id="shSeg"></div>
       <div class="set-sec">Размер шрифта</div>
@@ -3296,7 +3291,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.5";
+var APP_VERSION = "3.6";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3657,7 +3652,6 @@ if(window.ResizeObserver){
   Array.prototype.forEach.call(document.getElementById("tab-main").children, function(c){ _ro.observe(c); });
 }
 
-var CON_LEVELS = ["Обычный","Чуть выше","Средний","Выше","Высокий"];
 var SHADOW_LEVELS = ["Нет","Лёгкие","Средние","Сильные"];
 var SHADOWS = ["", "0 2px 12px rgba(20,40,60,.10)", "0 2px 8px rgba(0,0,0,.16)", "0 4px 14px rgba(0,0,0,.26)"];
 function mixHex(a, b, t){
@@ -3666,18 +3660,8 @@ function mixHex(a, b, t){
   return "#"+x.map(function(v,i){ var r = Math.round(v + (y[i]-v)*t); return (r<16?"0":"")+r.toString(16); }).join("");
 }
 function applyContrast(root, dark){
-  var tc = prefs.tcon||0, wc = prefs.wcon||0;
   var cs = getComputedStyle(root);
-  var to = dark ? "#ffffff" : "#000000";
-  if(tc){
-    root.style.setProperty("--ink", mixHex(cs.getPropertyValue("--ink"), to, [0,.15,.3,.5,.7][tc]));
-    root.style.setProperty("--muted", mixHex(cs.getPropertyValue("--muted"), to, [0,.15,.3,.5,.7][tc]));
-  }
-  var ink = cs.getPropertyValue("--ink"), sf = cs.getPropertyValue("--surface");
-  if(wc){
-    root.style.setProperty("--line", mixHex(cs.getPropertyValue("--line"), ink, [0,.15,.3,.45,.6][wc]));
-  }
-  root.style.setProperty("--pline", mixHex(sf, ink, (dark ? .18 : .28) + [0,.08,.16,.24,.32][wc]));   // рамка полей, кнопок и плиток — единая, следует «Контрасту окон»
+  root.style.setProperty("--pline", mixHex(cs.getPropertyValue("--surface"), cs.getPropertyValue("--ink"), dark ? .18 : .28));   // рамка полей, кнопок и плиток — единая
   var sh = (prefs.shadow==null) ? 1 : prefs.shadow;   // по умолчанию «Лёгкие»
   if(sh) root.style.setProperty("--card-shadow", SHADOWS[sh]); else root.style.removeProperty("--card-shadow");
 }
@@ -3778,13 +3762,6 @@ function renderSettings(){
     if(h.length===6) applyCustom(h);
   };
   document.getElementById("bgHex").onchange = function(){ setRgbFields(prefs.bg || curBg, true); };
-  [["tconSeg","tcon"],["wconSeg","wcon"]].forEach(function(o){
-    var el = document.getElementById(o[0]);
-    el.innerHTML = CON_LEVELS.map(function(n, i){ return '<button class="'+((prefs[o[1]]||0)===i?"active":"")+'" data-i="'+i+'">'+n+'</button>'; }).join("");
-    el.querySelectorAll("button").forEach(function(b){
-      b.addEventListener("click", function(){ prefs[o[1]] = parseInt(b.getAttribute("data-i"),10); savePrefs(); applyPrefs(); renderSettings(); rerenderCharts(); });
-    });
-  });
   document.querySelectorAll("#bgGrid .bg-sw").forEach(function(b){
     b.addEventListener("click", function(){ prefs.bg = b.getAttribute("data-bg"); savePrefs(); applyPrefs(); renderSettings(); });
   });

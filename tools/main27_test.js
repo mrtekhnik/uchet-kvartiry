@@ -87,6 +87,8 @@ console.log('== масштаб шрифта');
 const fz=async f=>{const q=await open({font:f});const v=await q.$eval('#svcMonthBars .bl-top',e=>parseFloat(getComputedStyle(e).fontSize));await q.close();return v;};
 const a=await fz('1'),c=await fz('1.3'),m=await fz('0.9');ok(a===15&&Math.abs(c-17.25)<.1&&Math.abs(m-14.25)<.1,'ступени шрифта, старые 1.3 и 0.9 переходят на 1.15 и 0.95: '+m+' / '+a+' → '+c+' px');
 ok(Math.abs(await fz('1.14')-16.5)<.1,'выбор A+2 из 3.4 остаётся A+2');
+{const x=async o=>{const q=await open(Object.assign({font:'1'},o));const v=await q.evaluate(()=>{const r=getComputedStyle(document.documentElement);return ['--ink','--muted','--line','--pline'].map(n=>r.getPropertyValue(n).trim()).join()+'|'+document.querySelectorAll('#tconSeg,#wconSeg').length});await q.close();return v;};
+const n=await x({}),h=await x({tcon:4,wcon:4});ok(n===h&&n.endsWith('|0'),'настроек контраста нет, старый выбор не влияет на цвета');}
 console.log('== крупный шрифт');
 for(const f of ['0.95','1','1.05','1.1','1.15']){const q=await open({font:f,m27:1});
  const r=await q.evaluate(()=>{const bad=[];document.querySelectorAll('#tab-main [data-card] button, #tab-main [data-card] h2, #tab-main [data-card] .seg, #tab-main [data-card] input, #tab-main [data-card] select').forEach(e=>{const x=e.getBoundingClientRect(),c=e.closest('[data-card]').getBoundingClientRect();if(x.width&&(x.right>c.right-2||x.left<c.left))bad.push(e.id||e.className||e.tagName);});const s=document.getElementById('svcSub');return {bad:bad,ell:getComputedStyle(s).textOverflow,cut:s.scrollWidth>s.clientWidth+1};});
