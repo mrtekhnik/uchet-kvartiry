@@ -13,6 +13,7 @@ ok(/^\+.+ · было /.test(await p.textContent('#hint_el')),'подсказк�
 ok(await p.textContent('#monthList .month-row .m')==='Октябрь','месяц словами');
 const cnt=async q=>{await p.fill('#monthSearch',q);return p.$$eval('#monthList .month-row',e=>e.length);};
 ok(await cnt('октябрь')>0&&await cnt('2026-10')===1&&await cnt('октябрь 2026')===1,'поиск словами и цифрами');await p.fill('#monthSearch','');
+{const w=await p.evaluate(()=>{const g=(e,x)=>getComputedStyle(e,x).fontWeight,n=[...document.querySelectorAll('#tab-input input[type=number]'),...document.querySelectorAll('#monthSheetBg input[type=number]'),document.getElementById('ex_amount')];return {n:n.length,ms:document.querySelectorAll('#monthSheetBg input[type=number]').length,v:n.every(e=>g(e)==='600'),ph:n.every(e=>g(e,'::placeholder')==='400')};});ok(w.v&&w.ph&&w.ms>0,'введённые числа полужирные, подсказки обычные (полей '+w.n+', в быстром вводе '+w.ms+')');}
 console.log('== доп. расходы');await tab(p,'extra');
 ok(await p.$eval('#ex_date',e=>e.getBoundingClientRect().top)===await p.$eval('#ex_amount',e=>e.getBoundingClientRect().top),'дата и сумма в одной строке');
 for(const [v,q] of [['year','#extraCatYear'],['month','#extraCatMonth']]){await p.click(`#segExtraCat [data-v=${v}]`);ok(await p.isVisible(q)&&await bg(p,`#segExtraCat [data-v=${v}]`)===dark,'категории: '+v);}
