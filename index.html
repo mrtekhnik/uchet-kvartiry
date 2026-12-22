@@ -2640,7 +2640,7 @@ function renderMonthList(){
 document.getElementById("monthSearch").addEventListener("input", renderMonthList);
 
 function renderInputTab(){
-  try{ seedLinks(); renderLinkChips(); }catch(e){ console.error("links",e.message); }
+  try{ seedLinks(); if(fixLinkCopies()) save(); renderLinkChips(); }catch(e){ console.error("links",e.message); }
   if(!inputMonthEl.value){
     inputMonthEl.value = defaultMonthByDate();
   }
@@ -3222,7 +3222,7 @@ var LINK_BLOCKS = [["gas","Газ"],["el","Электро"],["water","Вода"]
 var LINK_SEED = [
   {id:"lnk_gas_1", label:"Газ.юа", url:"https://my.gas.ua/home", block:"gas"},
   {id:"lnk_el_1", label:"Показания", url:"https://pa.oblenergo.kharkiv.ua/frontend/web/index.php/uk/changed-acc/input-data-to-account", block:"el"},
-  {id:"lnk_el_2", label:"Счёт", url:"https://my.zbutenergo.kharkov.ua/accounts/12741434/DetailsSaldo", block:"el"},
+  {id:"lnk_el_2", label:"Счёт", url:"https://my.zbutenergo.kharkov.ua/", block:"el"},
   {id:"lnk_water_1", label:"Показания", url:"", block:"water", text:""},
   {id:"lnk_rent_1", label:"ГРМУ", url:"https://my.grmu.com.ua/", block:"rent"}
 ];
@@ -3239,6 +3239,22 @@ function seedLinks(){
   data.mods = data.mods||{};
   LINK_SEED.forEach(function(l){ data.info.push({id:l.id, label:l.label, value:linkPack(l)}); data.mods["i:"+l.id] = 0; });
   prevSnap = snapStrings(data); persist(data);
+}
+// До 4.1 копия ссылки «(другая версия)» после синхронизации получала обычный id и попадала в «Квартиру» сырым текстом.
+// Возвращаем такие строки в ссылки. id нового ряда зависит только от старого — на всех устройствах он одинаковый.
+function fixLinkCopies(){
+  var SUF = " (другая версия)", changed = false;
+  var isPack = function(v){ if(!/^\{"u":/.test(String(v||""))) return false; try{ var o = JSON.parse(v); return !!o && typeof o==="object" && "u" in o && "t" in o && "b" in o; }catch(e){ return false; } };
+  data.info.slice().forEach(function(r){
+    if(isLinkRow(r) ? String(r.id).indexOf("lnk_c")!==0 : !isPack(r.value)) return;
+    var c = linkParse(r), base = c.label.split(SUF).join("");
+    var main = data.info.find(function(x){ if(x===r || !isLinkRow(x) || x.id==="lnk_none") return false; var m = linkParse(x); return m.block===c.block && m.label===base; });
+    var m = main && linkParse(main), empty = !c.url && !c.text;
+    if(main && (empty || (m.url===c.url && m.text===c.text))){ data.info = data.info.filter(function(x){ return x!==r; }); changed = true; return; }   // то же самое — копия не нужна
+    if(main && !m.url && !m.text){ main.value = r.value; data.info = data.info.filter(function(x){ return x!==r; }); changed = true; return; }        // основная пустая — заполняем её
+    if(!isLinkRow(r)){ r.id = "lnk_c"+r.id; changed = true; }
+  });
+  return changed;
 }
 function currentReading(block){
   var f = {gas:"gasReading", el:"elReading", water:"waterReading"}[block];
@@ -3304,7 +3320,7 @@ function renderLinkFields(){
       '<button class="info-del-btn" data-ldel="'+l.id+'" title="Удалить">✕</button></div>'+
       '<label class="le-lab">Рядом с услугой</label><select data-lf="block">'+opts+'</select>'+
       '<label class="le-lab">Адрес сайта</label><input type="url" inputmode="url" data-lf="url" placeholder="https://…" value="'+esc(l.url)+'">'+
-      '<label class="le-lab">Текст (необязательно)</label><textarea rows="3" data-lf="text" placeholder="например: о/р 2126; адрес; ФИО; {показание} м.куб.">'+escH(l.text)+'</textarea>'+
+      '<label class="le-lab">Текст (необязательно)</label><textarea rows="3" data-lf="text" placeholder="например: о/р 0000; адрес; ФИО; {показание} м.куб.">'+escH(l.text)+'</textarea>'+
       '</div>';
   }).join("");
   wrap.querySelectorAll("[data-lid]").forEach(function(row){
@@ -3362,7 +3378,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.0";
+var APP_VERSION = "4.1";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4318,13 +4334,16 @@ async function syncOnce(cfg){
       if(l.m>=r.m) pushL(); else pullR();
       return;
     }
+    // Ссылка, которую на одной из сторон ни разу не правили (стандартная, время 0), уступает правленой — без копии.
+    var isLnk = t==="i" && id.indexOf("i:lnk_")===0;
+    if(isLnk && (!l.m || !r.m)){ if(l.m) pushL(); else pullR(); return; }
     // изменено на обоих устройствах
     if(t==="m" || t==="x"){
       pending[id] = {type:"mod", id:id, remote:rd2, rm:r.m};   // сумма/показание: решает пользователь
       known[id] = r.m;
     } else {
       // события и информация: основной остаётся более новая версия, другая — копией
-      var cid = t+":"+newId(t==="v"?"ev":"i"), now = Date.now();
+      var cid = t+":"+(isLnk ? "lnk_c" : "")+newId(t==="v"?"ev":"i"), now = Date.now();
       var rcopy = Object.assign({}, rd2), lcopy = Object.assign({}, l.d);
       var lab = t==="v" ? "description" : "label";
       if(l.m>=r.m){
