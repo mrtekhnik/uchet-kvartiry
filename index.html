@@ -561,26 +561,26 @@
   .kpi{border:1px solid var(--pline);}
 
   /* ===== вид 2.7: карточки, плитки, подписи ===== */
-  .card{padding:18px 18px 16px;margin-bottom:16px;border-radius:20px;}
-  .card h2{font-size:calc(15px * var(--fs));letter-spacing:.07em;margin-bottom:12px;}
+  .card{padding:16px 16px 14px;margin-bottom:14px;border-radius:20px;}
+  .card h2{font-size:calc(15px * var(--fs));letter-spacing:.07em;margin-bottom:10px;}
   .kpi-head{margin-bottom:2px;}
-  .kpi-grid{gap:12px;}
-  .kpi{border-radius:16px;padding:14px 12px 12px;text-align:center;background:color-mix(in srgb,var(--bg) 70%,var(--surface));box-shadow:0 2px 8px rgba(20,40,60,.10);border:1px solid var(--pline);border-top:6px solid color-mix(in srgb,var(--primary) 55%,var(--surface));}
+  .kpi-grid{gap:10px;}
+  .kpi{border-radius:16px;padding:7px 10px 8px;text-align:center;background:color-mix(in srgb,var(--bg) 70%,var(--surface));box-shadow:0 2px 8px rgba(20,40,60,.10);border:1px solid var(--pline);border-top:4px solid color-mix(in srgb,var(--primary) 55%,var(--surface));}
   .kpi-grid .kpi:nth-child(2){border-top-color:var(--accent);}
-  .kpi .label{font-size:calc(14px * var(--fs));opacity:1;color:var(--muted);}
-  .kpi .value{font-size:calc(22px * var(--fs));margin-top:4px;}
-  .btn-secondary{border-radius:14px;padding:12px 14px;font-size:calc(15px * var(--fs));}
+  .kpi .label{font-size:calc(13px * var(--fs));opacity:1;color:var(--muted);}
+  .kpi .value{font-size:calc(20px * var(--fs));margin-top:1px;}
+  .btn-secondary{border-radius:14px;padding:10px 12px;font-size:calc(14px * var(--fs));}
   .chip-toggle,.trend-info button{font-size:calc(13.5px * var(--fs));padding:7px 14px;}
   .seg-btn{font-size:calc(14px * var(--fs));padding:7px 12px;}
   .field label{font-size:calc(14px * var(--fs));}
-  .field input,.field select{font-size:calc(17px * var(--fs));padding:13px 14px;}
-  .bar-list .bar-item{margin-bottom:14px;}
+  .field input,.field select{font-size:calc(16px * var(--fs));padding:10px 12px;}
+  .bar-list .bar-item{margin-bottom:11px;}
   .bar-list .bar-item .bl-top{font-size:calc(16px * var(--fs));}
   .bar-list .bar-item .bl-qty{font-size:calc(14px * var(--fs));}
   .bar-list .bar-item .bl-pct{color:var(--muted);font-weight:600;font-size:calc(14px * var(--fs));min-width:2.6em;text-align:right;}
   .bar-list .bar-item .bl-cost{min-width:4.6em;text-align:right;}
   .bar-list .bar-item .bl-delta{font-size:calc(13.5px * var(--fs));}
-  .bar-list .bar-item .bl-track{height:12px;border-radius:8px;}
+  .bar-list .bar-item .bl-track{height:10px;border-radius:8px;}
   .card-sub{font-size:calc(14px * var(--fs));}
   .total-row{font-size:calc(17px * var(--fs));}
   .legend{font-size:calc(15px * var(--fs));}
@@ -588,9 +588,9 @@
   .reminder-card #reminderList{font-size:calc(15px * var(--fs));}
   /* период: подписи полей скрыты визуально, «Текущий» и «Прошлый» всегда на виду */
   [data-card=period] .field label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-  [data-card=period] .field input,[data-card=period] .field select{padding:11px 14px;}
+  [data-card=period] .field input,[data-card=period] .field select{padding:9px 12px;}
   [data-card=period] .inline-row{margin-top:10px !important;flex-wrap:nowrap;gap:8px;}
-  [data-card=period] .inline-row .btn-secondary{flex:1 1 0;padding:11px 6px;white-space:nowrap;}
+  [data-card=period] .inline-row .btn-secondary{flex:1 1 0;padding:9px 6px;white-space:nowrap;}
   .btn-secondary.is-cur{background:var(--surface);color:var(--muted);}
   /* напоминания: сворачиваемая строка */
   .reminder-sum{width:100%;background:none;display:flex;justify-content:space-between;align-items:center;font-size:calc(15px * var(--fs));font-weight:700;color:var(--accent-ink);padding:2px 0;}
@@ -599,11 +599,15 @@
   /* значок i и подсказка; значок «ввести» */
   .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
   .ibtn.on{background:var(--primary);color:#fff;}
-  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;border-radius:9px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
-  .sub-row{display:flex;align-items:center;gap:6px;}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
+  .head-right{display:flex;align-items:center;gap:6px;flex:none;}
+  [data-card=services] .card-head{flex-wrap:nowrap;gap:8px;}
+  [data-card=services] .card-head > div:first-child{min-width:0;flex:1 1 auto;}
+  [data-card=services] h2{white-space:nowrap;}
+  [data-card=services] .card-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  [data-card=services] .seg-btn{padding:7px 7px;}
   .card-head .seg-btn{padding:7px 8px;}
   .card-head .card-sub{font-size:calc(13px * var(--fs));}
-  .sub-row .icon-btn{margin-left:0;}
   .tip{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary-ink);font-size:calc(14px * var(--fs));line-height:1.4;}
   /* динамика: ⇄ квадратной кнопкой */
   #segTrendView{display:flex;width:100%;}
@@ -704,12 +708,12 @@
 
       <div data-card="services" class="card">
         <div class="card-head">
-          <div><h2 style="margin:0">Услуги <button type="button" class="ibtn" data-tip="Под полосой — изменение к прошлому месяцу: сумма и расход. Справа от суммы — доля в расходах." aria-label="Справка">i</button></h2><div class="sub-row"><div class="card-sub" id="svcSub"></div><button type="button" class="icon-btn" id="mainEditMonthBtn" aria-label="Ввести данные" title="Ввести данные">✏️</button></div></div>
-          <div class="seg" id="segSvc">
+          <div><h2 style="margin:0">Услуги <button type="button" class="ibtn" data-tip="Под полосой — изменение к прошлому месяцу: сумма и расход. Справа от суммы — доля в расходах." aria-label="Справка">i</button></h2><div class="card-sub" id="svcSub"></div></div>
+          <div class="head-right"><div class="seg" id="segSvc">
             <button class="seg-btn active" data-mode="month">Месяц</button>
             <button class="seg-btn" data-mode="year">Год</button>
             <button class="seg-btn" data-mode="range">Период</button>
-          </div>
+          </div><button type="button" class="icon-btn" id="mainEditMonthBtn" aria-label="Ввести данные" title="Ввести данные">✏️</button></div>
         </div>
         <div class="bar-list" id="svcMonthBars"></div>
       </div>
@@ -3276,7 +3280,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.8";
+var APP_VERSION = "2.9";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);

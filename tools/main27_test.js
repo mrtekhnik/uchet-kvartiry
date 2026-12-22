@@ -27,6 +27,12 @@ const rows=await p.evaluate(()=>[...document.querySelectorAll('#svcMonthBars .ba
 console.log('   ',JSON.stringify(rows.map(r=>[r.n,r.pct,r.cost])));
 if(rows.length){const m=rows.filter(r=>r.pct).reduce((a,r)=>a+parseInt(r.pct),0);ok(rows.every(r=>/bl-pct,bl-cost$/.test(r.order)),'порядок в строке: [расход] доля сумма — «грн» в конце');ok(Math.abs(m-100)<=3,'доли в сумме около 100% ('+m+')');ok(rows.every(r=>!/к прошлому|расход /.test(r.delta)),'у «к прошлому» нет длинного текста');}
 ok(await p.$('#mainEditMonthBtn')!==null&&await vis('#mainEditMonthBtn'),'значок ввода ✏ виден');
+const px=[];for(const m of ['month','year','range']){await p.click('#segSvc [data-mode='+m+']');await p.waitForTimeout(200);px.push(await p.evaluate(()=>{const r=document.getElementById('mainEditMonthBtn').getBoundingClientRect(),q=document.getElementById('segSvc').getBoundingClientRect();return Math.round(r.left)+'/'+Math.round(r.top)+'/'+Math.round(q.left);}));}
+ok(px[0]===px[1]&&px[1]===px[2],'✏ и переключатель на одном месте во всех режимах ('+px.join(' ; ')+')');
+await p.click('#segSvc [data-mode=month]');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>{const e=document.getElementById('mainEditMonthBtn').getBoundingClientRect(),c=document.querySelector('[data-card=services]').getBoundingClientRect();return e.right<=c.right-8&&e.left>c.left;}),'✏ внутри карточки справа');
+const hm=await p.evaluate(()=>({tile:document.querySelector('.kpi').getBoundingClientRect().height,gap:(()=>{const c=[...document.querySelectorAll('#tab-main > [data-card]')].filter(x=>x.offsetParent);return c[1].getBoundingClientRect().top-c[0].getBoundingClientRect().bottom;})()}));
+ok(hm.tile<=66,'плитка не растянута: '+hm.tile+' px (в «Накоплениях» около 58)');ok(hm.gap<=16,'зазор между карточками '+hm.gap+' px (в «Накоплениях» около 15)');
 await p.click('#mainEditMonthBtn');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>{const e=document.getElementById('ms_gasReading')||document.querySelector('[id^=ms_]');return !!e&&e.offsetParent!==null;}),'значок ✏ открывает окно ввода месяца');
 await p.keyboard.press('Escape');await p.evaluate(()=>{history.length>1&&0;});
