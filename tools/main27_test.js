@@ -87,8 +87,13 @@ console.log('== масштаб шрифта');
 const fz=async f=>{const q=await open({font:f});const v=await q.$eval('#svcMonthBars .bl-top',e=>parseFloat(getComputedStyle(e).fontSize));await q.close();return v;};
 const a=await fz('1'),c=await fz('1.3'),m=await fz('0.9');ok(a===15&&Math.abs(c-17.25)<.1&&Math.abs(m-14.25)<.1,'ступени шрифта, старые 1.3 и 0.9 переходят на 1.15 и 0.95: '+m+' / '+a+' → '+c+' px');
 ok(Math.abs(await fz('1.14')-16.5)<.1,'выбор A+2 из 3.4 остаётся A+2');
-{const x=async o=>{const q=await open(Object.assign({font:'1'},o));const v=await q.evaluate(()=>{const r=getComputedStyle(document.documentElement);return ['--ink','--muted','--line','--pline'].map(n=>r.getPropertyValue(n).trim()).join()+'|'+document.querySelectorAll('#tconSeg,#wconSeg').length});await q.close();return v;};
-const n=await x({}),h=await x({tcon:4,wcon:4});ok(n===h&&n.endsWith('|0'),'настроек контраста нет, старый выбор не влияет на цвета');}
+{const x=async o=>{const q=await open(Object.assign({font:'1'},o));const v=await q.evaluate(()=>{const r=getComputedStyle(document.documentElement);return ['--ink','--muted','--placeholder','--line','--pline','--surface'].map(n=>r.getPropertyValue(n).trim());});await q.close();return v;};
+const L=h=>{const a=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},R=(a,b)=>{a=L(a);b=L(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+const n=await x({}),old=await x({tcon:4,wcon:4});ok(n.join()===old.join(),'по умолчанию «Обычный», старый выбор контраста (до 3.6) не влияет');
+for(const theme of ['teal','blue','warm','violet','dark']){const v=[];for(const k of [0,1,2])v.push(await x({theme,contrastText:k,contrastWin:k}));
+const c=i=>v.map(a=>R(a[i],a[5])),up=a=>a[0]<a[1]&&a[1]<a[2];const mu=c(1),fr=c(4);
+ok([0,1,2,3,4].every(i=>up(c(i)))&&mu[0]>=4.5&&mu[2]>=7&&fr[2]>=3&&v.every(a=>R(a[2],a[5])<R(a[1],a[5])&&R(a[1],a[5])<R(a[0],a[5])),theme+': ступени растут, порядок подсказка < подпись < текст; подписи '+mu.map(z=>z.toFixed(1))+', рамки '+fr.map(z=>z.toFixed(1)));}
+const a=await x({contrastText:2}),w=await x({contrastWin:2});ok(a[4]===n[4]&&a[3]===n[3]&&w[0]===n[0]&&w[1]===n[1],'настройки не влияют друг на друга');}
 console.log('== крупный шрифт');
 for(const f of ['0.95','1','1.05','1.1','1.15']){const q=await open({font:f,m27:1});
  const r=await q.evaluate(()=>{const bad=[];document.querySelectorAll('#tab-main [data-card] button, #tab-main [data-card] h2, #tab-main [data-card] .seg, #tab-main [data-card] input, #tab-main [data-card] select').forEach(e=>{const x=e.getBoundingClientRect(),c=e.closest('[data-card]').getBoundingClientRect();if(x.width&&(x.right>c.right-2||x.left<c.left))bad.push(e.id||e.className||e.tagName);});const s=document.getElementById('svcSub');return {bad:bad,ell:getComputedStyle(s).textOverflow,cut:s.scrollWidth>s.clientWidth+1};});

@@ -469,6 +469,7 @@
   .rgb-row{flex-wrap:wrap;}
   .rgb-row label{flex:1 1 0;}
   .rgb-row .hex{flex:1 1 100%;}
+  .font-seg.con-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg.head-seg{grid-template-columns:repeat(3,1fr);}
   .font-seg button{border:2px solid transparent;border-radius:10px;padding:8px 2px;background:var(--primary-soft);color:var(--ink);font-weight:700;}
   .font-seg button.active{border-color:var(--primary);background:var(--surface);}
@@ -597,7 +598,7 @@
   .reminder-card.collapsed #reminderList{display:none;}
   .reminder-card:not(.collapsed) #reminderList{margin-top:8px;}
   /* значок i и подсказка; значок «ввести» */
-  .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
+  .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary-ink);background:transparent;color:var(--primary-ink);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
   .ibtn.on{background:var(--primary);color:#fff;}
   [data-card=services] .card-head{flex-wrap:wrap;gap:8px;align-items:center;}
   [data-card=services] .card-head .seg{margin-left:auto;}
@@ -1135,6 +1136,10 @@
       <div class="bg-grid" id="bgGrid"></div>
       <div class="bg-custom-row"><span>Свой цвет</span><input type="color" id="bgCustom" title="Свой цвет"><button type="button" class="btn-chip" id="bgReset">Сбросить</button></div>
       <div class="rgb-row"><label>R<input type="number" id="bgR" min="0" max="255" inputmode="numeric"></label><label>G<input type="number" id="bgG" min="0" max="255" inputmode="numeric"></label><label>B<input type="number" id="bgB" min="0" max="255" inputmode="numeric"></label><label class="hex">#<input type="text" id="bgHex" autocapitalize="characters" spellcheck="false"></label></div>
+      <div class="set-sec" data-tip="Делает заметнее подписи, подсказки в полях и основной текст.">Контраст текста</div>
+      <div class="font-seg con-seg" id="tconSeg"></div>
+      <div class="set-sec" data-tip="Делает заметнее рамки полей, кнопок и плиток, края карточек и линии.">Контраст окон</div>
+      <div class="font-seg con-seg" id="wconSeg"></div>
       <div class="set-sec">Тени окон</div>
       <div class="font-seg sh-seg" id="shSeg"></div>
       <div class="set-sec">Размер шрифта</div>
@@ -3341,7 +3346,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.7";
+var APP_VERSION = "3.8";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3702,6 +3707,8 @@ if(window.ResizeObserver){
   Array.prototype.forEach.call(document.getElementById("tab-main").children, function(c){ _ro.observe(c); });
 }
 
+var CON_LEVELS = ["Обычный","Выше","Высокий"];   // ключи contrastText / contrastWin (старые tcon / wcon из версий до 3.6 не читаются)
+function conLevel(k){ var v = prefs[k]|0; return v>0 && v<CON_LEVELS.length ? v : 0; }
 var SHADOW_LEVELS = ["Нет","Лёгкие","Средние","Сильные"];
 var SHADOWS = ["", "0 2px 12px rgba(20,40,60,.10)", "0 2px 8px rgba(0,0,0,.16)", "0 4px 14px rgba(0,0,0,.26)"];
 function mixHex(a, b, t){
@@ -3710,8 +3717,16 @@ function mixHex(a, b, t){
   return "#"+x.map(function(v,i){ var r = Math.round(v + (y[i]-v)*t); return (r<16?"0":"")+r.toString(16); }).join("");
 }
 function applyContrast(root, dark){
-  var cs = getComputedStyle(root);
-  root.style.setProperty("--pline", mixHex(cs.getPropertyValue("--surface"), cs.getPropertyValue("--ink"), dark ? .18 : .28));   // рамка полей, кнопок и плиток — единая
+  var cs = getComputedStyle(root), v = function(n){ return cs.getPropertyValue(n).trim(); }, tc = conLevel("contrastText"), wc = conLevel("contrastWin");
+  var surface = v("--surface"), ink = v("--ink"), muted = v("--muted"), ph = v("--placeholder"), line = v("--line");
+  var pline = mixHex(surface, ink, (dark ? [.18,.27,.38] : [.28,.40,.52])[wc]);
+  root.style.setProperty("--pline", pline);   // рамка полей, кнопок и плиток — единая
+  if(wc) root.style.setProperty("--line", mixHex(line, pline, [0,.3,.6][wc]));
+  if(tc){
+    root.style.setProperty("--muted", mixHex(muted, ink, [0,.25,.5][tc]));
+    root.style.setProperty("--placeholder", mixHex(ph, ink, [0,.18,.36][tc]));
+    root.style.setProperty("--ink", mixHex(ink, dark ? "#FFFFFF" : "#000000", [0,.25,.5][tc]));
+  }
   var sh = (prefs.shadow==null) ? 1 : prefs.shadow;   // по умолчанию «Лёгкие»
   if(sh) root.style.setProperty("--card-shadow", SHADOWS[sh]); else root.style.removeProperty("--card-shadow");
 }
@@ -3783,6 +3798,11 @@ function renderSettings(){
   document.getElementById("bgGrid").innerHTML = bgHtml;
   document.getElementById("bgCustom").value = prefs.bg || th.vars["--bg"] || "#F3F6F5";
   document.getElementById("bgReset").onclick = function(){ prefs.bg = ""; savePrefs(); applyPrefs(); renderSettings(); };
+  [["tconSeg","contrastText"],["wconSeg","contrastWin"]].forEach(function(x){
+    var el = document.getElementById(x[0]);
+    el.innerHTML = CON_LEVELS.map(function(n, i){ return '<button data-l="'+i+'" class="'+(conLevel(x[1])===i?"active":"")+'">'+n+'</button>'; }).join("");
+    el.querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ prefs[x[1]] = +b.getAttribute("data-l"); savePrefs(); applyPrefs(); renderSettings(); }); });
+  });
   var shEl = document.getElementById("shSeg");
   shEl.innerHTML = SHADOW_LEVELS.map(function(n, i){ return '<button class="'+(((prefs.shadow==null?1:prefs.shadow))===i?"active":"")+'" data-i="'+i+'">'+n+'</button>'; }).join("");
   shEl.querySelectorAll("button").forEach(function(b){

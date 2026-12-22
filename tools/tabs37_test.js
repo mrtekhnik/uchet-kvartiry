@@ -36,6 +36,7 @@ await sec('Задний фон').click();await p.click('#bgGrid .bg-sw:nth-child
 ok(await p.$$eval('#bgGrid .bg-sw',e=>e.map(x=>getComputedStyle(x,'::after').content).filter(c=>c.includes('✓')).length)===1,'выбранный фон отмечен одной галочкой');
 const pc=await p.evaluate(()=>{const L=x=>{const a=[1,3,5].map(i=>{const v=parseInt(x.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},c=getComputedStyle(document.documentElement),a=L(c.getPropertyValue('--placeholder').trim()),b=L('#ECEFF1');return (b+.05)/(a+.05);});
 ok(pc>=3,'подсказка в поле на сером фоне: '+pc.toFixed(2)+' : 1');
+for(const [n,id,v] of [['Контраст текста','#tconSeg','--muted'],['Контраст окон','#wconSeg','--pline']]){await sec(n).first().click({position:{x:15,y:15}});const g=()=>p.evaluate(v=>getComputedStyle(document.documentElement).getPropertyValue(v),v);const a=await g();const cnt=await p.$$eval(id+' button',e=>e.length);await p.click(id+' button:nth-child(3)');const c=await g();ok(cnt===3&&a!==c&&await bg(p,id+' button:nth-child(3)')===dark,n+': 3 ступени, «Высокий» действует');await p.click(id+' button:nth-child(1)');ok(await g()===a,n+': «Обычный» возвращает как было');}
 await sec('Ширина окна').locator('.ibtn').click();ok(await p.isVisible('.set-grp .tip')&&await p.isVisible('#widthSel'),'ⓘ в свёрнутом разделе раскрывает его и показывает пояснение');
 await sec('Ширина окна').click({position:{x:15,y:15}});ok(!await p.isVisible('#widthSel'),'раздел сворачивается');
 await p.close();
