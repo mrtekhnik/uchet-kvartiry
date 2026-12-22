@@ -17,7 +17,7 @@ for(const [name,prefs] of [['бирюзовая тема, свой фон',{bg:'
  ok(await css('nav.tabbar button:not(.active)','backgroundColor')==='rgba(0, 0, 0, 0)','у остальных вкладок заливки нет');
  // вторичные кнопки одного тона
  const tones={};const add=(k,v)=>{(tones[v]=tones[v]||[]).push(k);};
- add('Прошлый месяц',await css('#mainBackToPrevBtn','backgroundColor'));add('Периоды',await css('#trendPresetsBtn','backgroundColor'));
+ add('Прошлый месяц',await css('#mainBackToPrevBtn','backgroundColor'));add('Свой период',await css('#mainRangeToggle','backgroundColor'));
  add('Ещё',await p.$eval('.trend-info button',e=>getComputedStyle(e).backgroundColor).catch(()=>toRgb(root.soft)));
  add('seg',await css('.seg','backgroundColor'));
  await p.click('.tab-btn[data-tab="input"]');await p.waitForTimeout(250);add('ссылка-чип',await css('.link-chip','backgroundColor'));
@@ -28,11 +28,11 @@ for(const [name,prefs] of [['бирюзовая тема, свой фон',{bg:'
  console.log('   тона:',JSON.stringify(Object.fromEntries(Object.entries(tones).map(([k,v])=>[k,v.join(',')]))));
  ok(Object.keys(tones).length===1,'все вторичные кнопки одного тона');
  ok(Object.keys(tones)[0]===toRgb(root.soft),'этот тон — «мягкий» цвет темы '+root.soft);
- // поля ввода — цвета заднего фона, без рамки
+ // поля ввода — цвета заднего фона, рамка единая с кнопками (--pline)
  await p.click('.tab-btn[data-tab="input"]');await p.waitForTimeout(250);
- const fi=await p.evaluate(()=>{const e=document.querySelector('.field input, .field select');const cs=getComputedStyle(e);const tmp=document.createElement('i');tmp.style.color=getComputedStyle(document.documentElement).getPropertyValue('--bg');document.body.appendChild(tmp);const bg=getComputedStyle(tmp).color;tmp.remove();return {bg:cs.backgroundColor,want:bg,bc:cs.borderTopColor};});
+ const fi=await p.evaluate(()=>{const e=document.querySelector('.field input, .field select');const cs=getComputedStyle(e);const col=v=>{const t=document.createElement('i');t.style.color=getComputedStyle(document.documentElement).getPropertyValue(v);document.body.appendChild(t);const c=getComputedStyle(t).color;t.remove();return c;};return {bg:cs.backgroundColor,want:col('--bg'),bc:cs.borderTopColor,pl:col('--pline')};});
  ok(fi.bg===fi.want,'фон поля = задний фон ('+fi.bg+')');
- ok(fi.bc==='rgba(0, 0, 0, 0)','рамка поля прозрачная');
+ ok(fi.bc===fi.pl,'рамка поля = единая рамка --pline ('+fi.bc+')');
  // настройки: фон за плашками, плашки белые (поверхность)
  await p.click('#gearBtn');await p.waitForTimeout(400);
  const sheet=await css('#settingsSheetBg .sheet','backgroundColor'),card=await css('.set-card','backgroundColor');

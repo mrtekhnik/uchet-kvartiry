@@ -82,7 +82,7 @@ p=await open(`window.__n=0;window.showSaveFilePicker=async o=>{window.__n++;retu
 await p.evaluate(()=>{localStorage.setItem('utilityTrackerLastBackup_v1',new Date(Date.now()-40*864e5).toISOString());localStorage.setItem('utilityTrackerFirstSeen_v1',String(Date.now()-90*864e5));});
 await p.click('#settingsClose');await p.reload();await p.waitForTimeout(800);
 const has=await p.evaluate(()=>!!document.querySelector('.rem-backup'));
-if(has){await p.click('.rem-backup');await p.waitForTimeout(400);ok(await p.evaluate(()=>window.__n)===1,'«скачать» в плашке открыло «Сохранить как…»');ok(Date.now()-Date.parse(await last(p))<60000,'дата обновлена');}
+if(has){await p.evaluate(()=>{const s=document.getElementById('reminderSum');if(s&&s.offsetParent)s.click();});await p.waitForTimeout(200);await p.click('.rem-backup');await p.waitForTimeout(400);ok(await p.evaluate(()=>window.__n)===1,'«скачать» в плашке открыло «Сохранить как…»');ok(Date.now()-Date.parse(await last(p))<60000,'дата обновлена');}
 else ok(false,'плашка-напоминание не показана');
 console.log('=== 10. двойной тап не открывает два окна');
 p=await open(`window.__n=0;window.showSaveFilePicker=()=>{window.__n++;return new Promise(r=>setTimeout(()=>r({name:'a',createWritable:async()=>({write:async()=>{},close:async()=>{}})}),300))};`);
