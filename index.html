@@ -605,10 +605,12 @@
   [data-card=services] .seg-btn{padding:7px 7px;font-size:calc(13.5px * var(--fs));}
   [data-card=services] h2 .ibtn{margin-left:4px;}
   [data-card=services] h2 .icon-btn{margin-left:16px;}
-  /* «Показатели»: верх по высоте как у «Периода» — кнопка «Ещё» не растягивает строку заголовка */
-  .kpi-head{align-items:center;}
-  .kpi-head .chip-toggle{margin:-9px 0;}
-  [data-card=kpi] .kpi-grid{margin-top:10px !important;}
+  /* «Показатели»: «⋯» значком рядом с заголовком, верх как у «Периода» */
+  .kpi-head{align-items:center;min-height:30px;}
+  #kpiMoreBtn{margin-left:16px;font-size:16px;}
+  #kpiMoreBtn.on{background:var(--primary);color:#fff;border-color:var(--primary);}
+  [data-card=kpi] .kpi-grid{margin-top:0 !important;}
+  [data-card=kpi] .kpi-head{margin-bottom:0;margin-top:0;}
   [data-card=services] .card-head h2{flex:0 1 auto;}
   .period-row2{grid-template-columns:1.5fr 1fr !important;}
   .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
@@ -697,8 +699,7 @@
 
       <div data-card="kpi" class="card">
         <div class="kpi-head">
-          <h2 style="margin:0">Показатели</h2>
-          <button class="chip-toggle" data-toggle="kpiMore">Ещё ▸</button>
+          <h2 style="margin:0">Показатели <button class="icon-btn" id="kpiMoreBtn" data-toggle="kpiMore" data-noarrow="1" aria-label="Ещё" aria-expanded="false">⋯</button></h2>
         </div>
         <div class="kpi-grid" style="margin-top:10px">
           <div class="kpi"><div class="label">За месяц</div><div class="value" id="kpiMonth">—</div></div>
@@ -3287,7 +3288,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.1";
+var APP_VERSION = "3.2";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4531,7 +4532,8 @@ document.querySelectorAll("[data-toggle]").forEach(function(btn){
   btn.addEventListener("click", function(){
     var panel = document.getElementById(btn.getAttribute("data-toggle"));
     var open = panel.classList.toggle("open");
-    btn.textContent = btn.textContent.replace(/\s*[▸▾]$/, "") + (open ? " ▾" : " ▸");
+    if(btn.getAttribute("data-noarrow")){ btn.setAttribute("aria-expanded", open?"true":"false"); btn.classList.toggle("on", open); }
+    else btn.textContent = btn.textContent.replace(/\s*[▸▾]$/, "") + (open ? " ▾" : " ▸");
   });
 });
 
