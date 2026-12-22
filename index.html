@@ -3276,7 +3276,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "2.7";
+var APP_VERSION = "2.8";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3547,6 +3547,7 @@ var prefs = (function(){
   try{ p = JSON.parse(localStorage.getItem(PREFS_KEY)||"{}") || {}; }catch(e){ p = {}; }
   p.cards = p.cards || {}; p.fold = p.fold || {};
   p.theme = p.theme || "teal"; p.bg = p.bg || ""; p.font = p.font || "1";
+  if(!p.m27){ p.m27 = 1; p.cards.structure = false; try{ localStorage.setItem(PREFS_KEY, JSON.stringify(p)); }catch(e){} }   // 2.8: «Структура» убрана с главной (доли — в «Услугах»); включается в настройках
   return p;
 })();
 function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} }
