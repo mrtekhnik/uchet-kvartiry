@@ -700,6 +700,14 @@
   .theme-btn.active .dots i{border-color:rgba(255,255,255,.75);}
   #fitDiag{display:none;}
   .set-grp .tip{margin-top:0;}
+  /* ===== единые размеры (4.3, «Схема стиля» в ROADMAP.md): поля 12, кнопки 14, подписи над полями 13, второстепенный текст 13 ===== */
+  body input:not([type=checkbox]):not([type=color]),body select,body textarea{border-radius:12px !important;}
+  body .btn-primary,body .btn-secondary,#deleteMonthBtn,#resetAllBtn,#lockGo{border-radius:14px !important;}
+  .month-head .btn-secondary{border-radius:999px !important;}
+  body .field label,body .sg label,body .sheet label:not(.set-row):not(.btn-secondary):not(.hex){font-size:calc(13px * var(--fs)) !important;}
+  body .hint,body .warnline,body .bar-list .bar-item .bl-delta,body .expense-row .date{font-size:calc(13px * var(--fs)) !important;}
+  #hint_gas:not(.hint-warn),#hint_el:not(.hint-warn),#hint_water:not(.hint-warn){white-space:nowrap;}
+  body .trend-controls select,#trendMetric,#trendPeriod2,#trendCustomN2,#trendCustomStart2,#trendCustomEnd2{font-size:calc(15px * var(--fs)) !important;}
 </style>
 </head>
 <body>
@@ -918,7 +926,7 @@
 
         <div class="service-block electro">
           <div class="stitle-row">
-            <span class="stitle">⚡ Электро</span>
+            <span class="stitle">💡 Свет</span>
             <span class="stitle-links"><span data-links="el" style="display:contents"></span></span>
           </div>
           <div class="row2">
@@ -2451,7 +2459,7 @@ function updateInputHints(key){
     if(curRaw!=="" && !isNaN(curVal) && hasPrev){
       var diff = curVal - prevVal;
       if(diff<0){
-        hintEl.textContent = "⚠ Меньше пред. ("+fmtNum(prevVal,unit)+")! Проверьте.";
+        hintEl.textContent = "⚠ Меньше, чем было: "+fmtNum(prevVal,"").trim();
         hintEl.classList.add("hint-warn");
       } else {
         hintEl.textContent = "+"+fmtNum(diff, unit)+" · было "+fmtNum(prevVal,"").trim();
@@ -3224,7 +3232,7 @@ function renderEventList(){
 
 
 // ---------- ссылки на вкладке «Ввод» (хранятся в data.info с id "lnk_…", поэтому синхронизируются) ----------
-var LINK_BLOCKS = [["gas","Газ"],["el","Электро"],["water","Вода"],["rent","Квартплата"]];
+var LINK_BLOCKS = [["gas","Газ"],["el","Свет"],["water","Вода"],["rent","Квартплата"]];
 var LINK_SEED = [
   {id:"lnk_gas_1", label:"Газ.юа", url:"https://my.gas.ua/home", block:"gas"},
   {id:"lnk_el_1", label:"Показания", url:"https://pa.oblenergo.kharkiv.ua/frontend/web/index.php/uk/changed-acc/input-data-to-account", block:"el"},
@@ -3384,7 +3392,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.2";
+var APP_VERSION = "4.3";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3976,7 +3984,7 @@ function msWarn(){
     var cur = parseFloat(document.getElementById(MS_ID[t[1]]).value);
     var pv = prev ? prev[t[1]] : null;
     if(!isNaN(cur) && pv!=null && pv!==""){
-      el.textContent = cur<pv ? "⚠ Меньше прошлого: было "+fmtNum(pv,"").trim() : "+"+fmtNum(cur-pv,t[2])+" · было "+fmtNum(pv,"").trim();
+      el.textContent = cur<pv ? "⚠ Меньше, чем было: "+fmtNum(pv,"").trim() : "+"+fmtNum(cur-pv,t[2])+" · было "+fmtNum(pv,"").trim();
       el.style.color = cur<pv ? "var(--danger)" : "var(--muted)";
     } else {
       el.textContent = (pv!=null && pv!=="") ? "Было: "+fmtNum(pv,t[2]) : "";

@@ -11,6 +11,8 @@ for(const [s,o] of [['#inputBackToTodayBtn','#inputBackToPrevBtn'],['#inputBackT
 await p.fill('#inputMonth','2026-10');await p.dispatchEvent('#inputMonth','change');await p.waitForTimeout(150);
 ok(/^\+.+ · было /.test(await p.textContent('#hint_el')),'подсказка: '+await p.textContent('#hint_el'));
 ok(await p.textContent('#monthList .month-row .m')==='Октябрь','месяц словами');
+{const v=await p.inputValue('#f_elReading');await p.fill('#f_elReading','1');await p.waitForTimeout(120);ok(/^⚠ Меньше, чем было: \d/.test(await p.textContent('#hint_el')),'предупреждение: '+await p.textContent('#hint_el'));await p.fill('#f_elReading',v);await p.evaluate(()=>document.activeElement.blur());}
+ok(!(await p.textContent('#tab-input')).includes('Электро')&&(await p.textContent('#tab-input')).includes('💡 Свет'),'услуга называется «Свет»');
 const cnt=async q=>{await p.fill('#monthSearch',q);return p.$$eval('#monthList .month-row',e=>e.length);};
 ok(await cnt('октябрь')>0&&await cnt('2026-10')===1&&await cnt('октябрь 2026')===1,'поиск словами и цифрами');await p.fill('#monthSearch','');
 {const w=await p.evaluate(()=>{const g=(e,x)=>getComputedStyle(e,x).fontWeight,n=[...document.querySelectorAll('#tab-input input[type=number]'),...document.querySelectorAll('#monthSheetBg input[type=number]'),document.getElementById('ex_amount')];return {n:n.length,ms:document.querySelectorAll('#monthSheetBg input[type=number]').length,v:n.every(e=>g(e)==='700'&&getComputedStyle(e).fontSize==='15px'),ph:n.every(e=>g(e,'::placeholder')==='400')};});ok(w.v&&w.ph&&w.ms>0,'введённые числа жирные 15 px, как суммы на главной; подсказки обычные (полей '+w.n+', в быстром вводе '+w.ms+')');}
@@ -52,7 +54,7 @@ await go('2026-10');ok(await q.textContent('#msTitle')==='Октябрь 2026'&&
 const bh=await q.evaluate(()=>['msCancel','msSave'].map(i=>document.getElementById(i).getBoundingClientRect().height));ok(bh[0]===bh[1],'кнопки одной высоты '+bh);
 ok(await q.evaluate(()=>{const s=document.querySelector('#monthSheetBg .sheet').getBoundingClientRect();return [...document.querySelectorAll('#monthSheetBg input,#monthSheetBg button')].every(e=>{const r=e.getBoundingClientRect();return r.left>=s.left&&r.right<=s.right&&r.bottom<=s.bottom&&r.bottom<=innerHeight;});}),'всё внутри окна и экрана');
 await q.click('#msInfo');ok(await q.isVisible('#monthSheetBg .tip'),'ⓘ открывает пояснение');
-await q.fill('#ms_elReading','1');ok(/Меньше прошлого: было/.test(await q.textContent('#msw_el')),'предупреждение о меньшем показании');
+await q.fill('#ms_elReading','1');ok(/Меньше, чем было: \d/.test(await q.textContent('#msw_el')),'предупреждение о меньшем показании');
 await q.click('#msCancel');await q.waitForTimeout(250);await go('2026-11');ok(!await q.$('#monthSheetBg .tip')&&await q.textContent('#msw_auto')==='Из прошлого месяца','новый месяц: пометка о подстановке, пояснение закрыто');
 await q.fill('#ms_gasReading','9500');await q.click('#msSave');await q.waitForTimeout(400);ok(await q.evaluate(()=>{const o=JSON.parse(localStorage.utilityTrackerData_v1);return +(o.data||o).monthly['2026-11'].gasReading===9500;}),'сохраняется');await q.close();}
 console.log('== размеры шрифта');
