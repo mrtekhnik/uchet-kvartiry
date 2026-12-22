@@ -689,6 +689,12 @@
   .ms-svc .warnline{font-size:calc(12.5px * var(--fs));margin-top:2px;} #msw_auto{color:var(--accent-ink);} .ms-svc .warnline:empty{display:none;}
   #monthSheetBg .row2 .btn-secondary,#monthSheetBg .row2 .btn-primary{height:calc(42px * var(--fs));margin:0;padding:0 12px;display:flex;align-items:center;justify-content:center;border-radius:14px;}
   #tab-input input[type=number]::placeholder,#monthSheetBg input[type=number]::placeholder,#ex_amount::placeholder{font-weight:400;}
+  /* строки «Ссылок», «Квартиры» и «Журнала»: название цветом и жирно, значение обычное, линия заметнее */
+  #tab-ref .info-view-row,#tab-ref .event-row{padding:10px 0;border-bottom-color:var(--pline);}
+  #tab-ref .info-view-row .ivl,#tab-ref .event-row .top > span:first-child{color:var(--name-ink,var(--primary));font-weight:700;font-size:calc(14px * var(--fs));}
+  #tab-ref .info-view-row .ivl{margin-bottom:3px;}
+  #tab-ref .event-row .top{align-items:center;gap:8px;}
+  #tab-ref .event-row .desc{color:var(--ink);font-size:calc(15px * var(--fs));margin-top:3px;}
   /* активный выбор в настройках — тёмный, как переключатели */
   .font-seg button.active,.theme-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
   .theme-btn.active .dots i{border-color:rgba(255,255,255,.75);}
@@ -3378,7 +3384,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.1";
+var APP_VERSION = "4.2";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3752,6 +3758,7 @@ function applyContrast(root, dark){
   var cs = getComputedStyle(root), v = function(n){ return cs.getPropertyValue(n).trim(); }, tc = conLevel("contrastText"), wc = conLevel("contrastWin");
   var surface = v("--surface"), ink = v("--ink"), muted = v("--muted"), ph = v("--placeholder"), line = v("--line");
   var pline = mixHex(surface, ink, (dark ? [.18,.27,.38] : [.28,.40,.52])[wc]);
+  root.style.setProperty("--name-ink", v(dark ? "--primary-ink" : "--primary"));   // названия строк в «Справочниках»: в тёмной теме основной цвет слишком тусклый
   root.style.setProperty("--pline", pline);   // рамка полей, кнопок и плиток — единая
   if(wc) root.style.setProperty("--line", mixHex(line, pline, [0,.3,.6][wc]));
   if(tc){

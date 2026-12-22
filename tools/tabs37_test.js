@@ -29,6 +29,11 @@ const ic=()=>p.$eval('#tab-ref .fold-head',e=>{const s=getComputedStyle(e,'::bef
 await p.click('#tab-ref .ibtn');ok(await p.isVisible('#tab-ref .tip'),'ⓘ открывает пояснение, карточка не сворачивается');await p.click('#tab-ref .ibtn');ok(!await p.$('#tab-ref .tip'),'ⓘ закрывает');
 await p.click('#linkEditHead');ok(await p.isVisible('#linkEditBtn')&&await p.isVisible('#addLinkBtn'),'✏ включает правку');await p.click('#linkEditBtn');await p.waitForTimeout(200);ok(!await p.isVisible('#linkEditBtn'),'«Готово» выключает правку');
 const fz=s=>p.$eval(s,e=>parseFloat(getComputedStyle(e).fontSize));ok(await fz('.ivv')===15&&await fz('.ivl')===14,'текст справочников 15 / 14 px');
+for(const theme of ['teal','blue','warm','violet','dark']){const c=await p.evaluate(theme=>{const o=JSON.parse(localStorage.utilityTrackerPrefs_v1);o.theme=theme;o.setFold=o.setFold||{};localStorage.setItem('utilityTrackerPrefs_v1',JSON.stringify(o));},theme).then(()=>p.reload()).then(()=>p.waitForTimeout(300)).then(()=>tab(p,'ref')).then(()=>p.evaluate(()=>{
+ const L=c=>{const a=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},R=(a,b)=>{a=L(a);b=L(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)},g=q=>getComputedStyle(document.querySelector(q));
+ const bg=g('#tab-ref .card').backgroundColor,n=g('.ivl'),v=g('.ivv'),en=g('.event-row .top > span'),ed=g('.event-row .desc');return {r:R(n.color,bg),diff:n.color!==v.color&&+n.fontWeight>+v.fontWeight,same:en.color===n.color&&en.fontWeight===n.fontWeight&&ed.color===v.color&&ed.fontSize===v.fontSize};}));
+ ok(c.r>=4.5&&c.diff&&c.same,theme+': название отделено цветом и толщиной ('+c.r.toFixed(1)+' : 1), журнал в том же стиле');}
+await p.evaluate(()=>{const o=JSON.parse(localStorage.utilityTrackerPrefs_v1);o.theme='teal';localStorage.setItem('utilityTrackerPrefs_v1',JSON.stringify(o));});await p.reload();await p.waitForTimeout(300);
 console.log('== настройки');await p.click('#gearBtn');await p.waitForTimeout(250);
 const sec=t=>p.locator('.set-sec',{hasText:t});
 for(const t of ['Тема','Тени окон','Размер шрифта','Размер заголовков'])await sec(t).first().click();
