@@ -603,7 +603,12 @@
   [data-card=services] .card-head .seg{margin-left:auto;}
   .svc-sub{margin:2px 0 10px;}
   [data-card=services] .seg-btn{padding:7px 7px;font-size:calc(13.5px * var(--fs));}
-  [data-card=services] h2 .ibtn,[data-card=services] h2 .icon-btn{margin-left:4px;}
+  [data-card=services] h2 .ibtn{margin-left:4px;}
+  [data-card=services] h2 .icon-btn{margin-left:16px;}
+  /* «Показатели»: верх по высоте как у «Периода» — кнопка «Ещё» не растягивает строку заголовка */
+  .kpi-head{align-items:center;}
+  .kpi-head .chip-toggle{margin:-9px 0;}
+  [data-card=kpi] .kpi-grid{margin-top:10px !important;}
   [data-card=services] .card-head h2{flex:0 1 auto;}
   .period-row2{grid-template-columns:1.5fr 1fr !important;}
   .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:var(--primary-soft);border:1px solid var(--pline);margin-left:6px;vertical-align:middle;padding:0;font-size:14px;letter-spacing:0;}
@@ -3282,7 +3287,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.0";
+var APP_VERSION = "3.1";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
