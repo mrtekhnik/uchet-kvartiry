@@ -45,11 +45,11 @@ for(const framed of [true,false]){
  await A.click('#extraList .expense-row');await A.click('#cancelEditExpenseBtn');await p.waitForTimeout(200);ok(await A.evaluate(()=>document.getElementById('addExpenseBtn').textContent.includes('Добавить')),'«Отмена» закрыла правку');await toTiles('правка расхода');await fresh();
  // 4. режимы редактирования в Справочниках
  await A.click('nav.tabbar button:nth-child(4)');
- for(const [btn,name] of [['#infoEditBtn','справочник «Информация»'],['#linkEditBtn','ссылки']]){
+ for(const [btn,name] of [['#infoEditHead','справочник «Квартира»'],['#linkEditHead','ссылки']]){
   let el=await A.$(btn);if(el&&!(await el.isVisible())){await A.evaluate(b=>{var c=document.querySelector(b).closest('.fold-card');var h=c&&c.querySelector('h2');if(h)h.click();},btn);await p.waitForTimeout(250);}if(!el||!(await el.isVisible())){console.log('  ('+name+': кнопка не видна)');continue;}
-  await A.click(btn);ok((await A.textContent(btn)).includes('Готово'),name+': режим правки включён');
-  await back();ok((await A.textContent(btn)).includes('Редактировать')&&await where()==='app','«Назад» вышло из правки: '+name);
-  await A.click(btn);await A.click(btn);ok((await A.textContent(btn)).includes('Редактировать'),'«Готово» вышло из правки: '+name);await toTiles(name);await fresh();}
+  await A.click(btn);ok((await A.textContent(btn))==='✓',name+': режим правки включён');
+  await back();ok((await A.textContent(btn)).includes('✏')&&await where()==='app','«Назад» вышло из правки: '+name);
+  await A.click(btn);await A.click(btn);ok((await A.textContent(btn)).includes('✏'),'«Готово» вышло из правки: '+name);await toTiles(name);await fresh();}
  ok(errs.length===0,'ошибок в консоли нет '+errs.join('|'));
  await ctx.close();}
 console.log(fails?'ЕСТЬ ОШИБКИ: '+fails:'ВСЕ ПРОВЕРКИ OK');await b.close()})();

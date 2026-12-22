@@ -1,0 +1,44 @@
+// вид 3.7: Ввод, Доп. расходы, Справочники и настройки в стиле главной. node tools/tabs37_test.js <копия.json>  (сервер: python3 -m http.server 8780)
+const {chromium}=require('playwright');const fs=require('fs');let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const errs=[];
+const open=async font=>{const p=await b.newPage({viewport:{width:393,height:850}});p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8780/index.html');
+ await p.evaluate(([d,f])=>{const o=JSON.parse(d);(o.data||o).events=[{id:'e1',date:'2026-05-14',category:'Счётчики',type:'Проверка',description:'',note:''}];localStorage.setItem('utilityTrackerData_v1',JSON.stringify(o));localStorage.setItem('utilityTrackerPrefs_v1',JSON.stringify({font:f,m27:1}));},[fs.readFileSync(process.argv[2],'utf8'),font]);await p.reload();await p.waitForTimeout(400);return p;};
+const tab=async(p,t)=>{await p.evaluate(()=>document.activeElement.blur());await p.click(`.tab-btn[data-tab="${t}"]`);await p.waitForTimeout(200);};
+const bg=(p,s)=>p.$eval(s,e=>getComputedStyle(e).backgroundColor);
+const p=await open('1');const dark=await bg(p,'#segSvc .seg-btn.active');
+console.log('== ввод');await tab(p,'input');
+for(const [s,o] of [['#inputBackToTodayBtn','#inputBackToPrevBtn'],['#inputBackToPrevBtn','#inputBackToTodayBtn']]){await p.click(s);await p.waitForTimeout(150);ok(await bg(p,s)===dark&&await bg(p,o)!==dark&&await p.isVisible(o),s+' активная — тёмная, вторая видна и светлая');}
+await p.fill('#inputMonth','2026-10');await p.dispatchEvent('#inputMonth','change');await p.waitForTimeout(150);
+ok(/^\+.+ · было /.test(await p.textContent('#hint_el')),'подсказка: '+await p.textContent('#hint_el'));
+ok(await p.textContent('#monthList .month-row .m')==='Октябрь','месяц словами');
+const cnt=async q=>{await p.fill('#monthSearch',q);return p.$$eval('#monthList .month-row',e=>e.length);};
+ok(await cnt('октябрь')>0&&await cnt('2026-10')===1&&await cnt('октябрь 2026')===1,'поиск словами и цифрами');await p.fill('#monthSearch','');
+console.log('== доп. расходы');await tab(p,'extra');
+ok(await p.$eval('#ex_date',e=>e.getBoundingClientRect().top)===await p.$eval('#ex_amount',e=>e.getBoundingClientRect().top),'дата и сумма в одной строке');
+for(const [v,q] of [['year','#extraCatYear'],['month','#extraCatMonth']]){await p.click(`#segExtraCat [data-v=${v}]`);ok(await p.isVisible(q)&&await bg(p,`#segExtraCat [data-v=${v}]`)===dark,'категории: '+v);}
+await p.click('#segExtraCat [data-v=all]');ok(!await p.isVisible('#extraCatPeriod'),'категории: всё');
+ok(/^\d\d\.\d\d\.\d{4}/.test(await p.textContent('#extraList .date')),'дата дд.мм.гггг');
+const n0=await p.$$eval('#extraList .expense-row',e=>e.length);await p.fill('#ex_date','2026-11-05');await p.fill('#ex_amount','10');await p.fill('#ex_note','тест37');await p.click('#addExpenseBtn');await p.waitForTimeout(250);
+ok(await p.$$eval('#extraList .expense-row',e=>e.length)===n0+1&&(await p.textContent('#extraList')).includes('05.11.2026 · тест37'),'расход добавляется');
+console.log('== справочники');await tab(p,'ref');
+const heads=await p.$$('#tab-ref .fold-head');for(const h of heads)await h.click({position:{x:15,y:12}});await p.waitForTimeout(150);
+const sym=await p.$$eval('#tab-ref .fold-card.folded',c=>c.map(x=>{const r=x.getBoundingClientRect(),h=x.querySelector('.fold-head').getBoundingClientRect();return Math.abs((h.top-r.top)-(r.bottom-h.bottom));}));
+ok(sym.length===heads.length&&Math.max(...sym)<=.6,'свёрнутые плашки симметричны: '+sym.map(x=>x.toFixed(1)));
+const ic=()=>p.$eval('#tab-ref .fold-head',e=>{const s=getComputedStyle(e,'::before');return s.width+' '+s.backgroundColor;});const c1=await ic();await heads[0].click({position:{x:15,y:12}});const c2=await ic();ok(c1.startsWith('28px')&&c1!==c2&&c2.endsWith(dark),'значок раскрытия 28 px, открыто — тёмный');
+await p.click('#tab-ref .ibtn');ok(await p.isVisible('#tab-ref .tip'),'ⓘ открывает пояснение, карточка не сворачивается');await p.click('#tab-ref .ibtn');ok(!await p.$('#tab-ref .tip'),'ⓘ закрывает');
+await p.click('#linkEditHead');ok(await p.isVisible('#linkEditBtn')&&await p.isVisible('#addLinkBtn'),'✏ включает правку');await p.click('#linkEditBtn');await p.waitForTimeout(200);ok(!await p.isVisible('#linkEditBtn'),'«Готово» выключает правку');
+const fz=s=>p.$eval(s,e=>parseFloat(getComputedStyle(e).fontSize));ok(await fz('.ivv')===15&&await fz('.ivl')===14,'текст справочников 15 / 14 px');
+console.log('== настройки');await p.click('#gearBtn');await p.waitForTimeout(250);
+const sec=t=>p.locator('.set-sec',{hasText:t});
+for(const t of ['Тема','Тени окон','Размер шрифта','Размер заголовков'])await sec(t).first().click();
+for(const s of ['#themeGrid .theme-btn.active','#shSeg .active','#fontSeg .active','#headSeg .active'])ok(await bg(p,s)===dark&&await p.$eval(s,e=>getComputedStyle(e).color)==='rgb(255, 255, 255)',s+' тёмная');
+await sec('Задний фон').click();await p.click('#bgGrid .bg-sw:nth-child(3)');await p.waitForTimeout(100);
+ok(await p.$$eval('#bgGrid .bg-sw',e=>e.map(x=>getComputedStyle(x,'::after').content).filter(c=>c.includes('✓')).length)===1,'выбранный фон отмечен одной галочкой');
+const pc=await p.evaluate(()=>{const L=x=>{const a=[1,3,5].map(i=>{const v=parseInt(x.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},c=getComputedStyle(document.documentElement),a=L(c.getPropertyValue('--placeholder').trim()),b=L('#ECEFF1');return (b+.05)/(a+.05);});
+ok(pc>=3,'подсказка в поле на сером фоне: '+pc.toFixed(2)+' : 1');
+await sec('Ширина окна').locator('.ibtn').click();ok(await p.isVisible('.set-grp .tip')&&await p.isVisible('#widthSel'),'ⓘ в свёрнутом разделе раскрывает его и показывает пояснение');
+await sec('Ширина окна').click({position:{x:15,y:15}});ok(!await p.isVisible('#widthSel'),'раздел сворачивается');
+await p.close();
+console.log('== размеры шрифта');
+for(const f of ['0.95','1','1.05','1.1','1.15']){const q=await open(f);const bad=[];for(const t of ['input','extra','ref']){await tab(q,t);bad.push(...await q.evaluate(t=>{const o=[];document.querySelectorAll('#tab-'+t+' .card button,#tab-'+t+' .card h2,#tab-'+t+' .card input,#tab-'+t+' .card select,#tab-'+t+' .card .seg').forEach(e=>{const x=e.getBoundingClientRect(),c=e.closest('.card').getBoundingClientRect();if(x.width&&(x.right>c.right-2||x.left<c.left))o.push(t+':'+(e.id||e.className));});if(document.documentElement.scrollWidth>innerWidth)o.push(t+':ширина');return o;},t));}ok(!bad.length,'шрифт '+f+': ничего не вылезает '+bad);await q.close();}
+ok(!errs.length,'ошибок нет '+errs);console.log(fails?'ПРОВАЛЕНО: '+fails:'ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ');await b.close();})();

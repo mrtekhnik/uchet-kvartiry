@@ -20,7 +20,7 @@
     --rem-bg:#FBF3E3;
     --rem-line:#F0DDB0;
     --bar-bg:#AFCAC8;
-    --placeholder:#B8C4C3;
+    --placeholder:#7E8A8D;
     --toast-bg:#16323A;
     --bg:#F3F6F5;
     --surface:#FFFFFF;
@@ -455,7 +455,8 @@
   .theme-btn .dots i{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15);}
   .bg-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
   .bg-sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0;}
-  .bg-sw.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft);}
+  .bg-sw.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft);display:inline-flex;align-items:center;justify-content:center;}
+  .bg-sw.active::after{content:"✓";color:var(--primary-ink);font-size:18px;font-weight:800;line-height:1;}
   .bg-custom-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
   .bg-custom-row span{flex:1;font-size:calc(15px * var(--fs));}
   .bg-custom-row input[type=color]{width:48px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;}
@@ -628,6 +629,59 @@
   #segTrendView .seg-btn{flex:1;text-align:center;}
   #trendCompareToggle{width:48px;min-width:48px;flex:0 0 48px !important;padding:0;font-size:20px;line-height:1;height:48px;display:inline-flex;align-items:center;justify-content:center;}
   .trend-presets{margin:0 6px 10px;}
+  /* ===== вид 3.7: Ввод, Доп. расходы, Справочники — как главная ===== */
+  #tab-input > .card:not(.conflict-card),#tab-extra > .card,#tab-ref > .card{padding:8px 16px 14px 9px;}
+  #infoSaveStatus:empty{display:none;} #tab-extra .card .cat-head{margin-bottom:10px !important;}
+  #tab-input > .card > h2,#tab-extra > .card > h2,#tab-ref > .card > h2,#tab-extra .form-title-row,#tab-ref .form-title-row,#tab-extra .cat-head{min-height:28px;display:flex;align-items:center;margin:0 0 6px !important;}
+  #tab-extra .form-title-row h2,#tab-ref .form-title-row h2,#tab-extra .cat-head h2{margin:0;}
+  .cat-head{justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .cat-head .seg-btn{padding:4px 8px;font-size:calc(13px * var(--fs));}
+  .cat-period{margin:0 0 10px;}
+  #tab-extra .field input,#tab-extra .field select,#tab-ref .card > .field input,#tab-ref .row2 .field input,#tab-ref .row2 .field select,#tab-input #monthSearch,.add-chip-row input{height:calc(42px * var(--fs));padding:0 12px;font-size:calc(15px * var(--fs));}
+  #tab-extra .field select,#tab-ref .row2 .field select{padding-right:30px;}
+  #tab-extra .field label,#tab-ref .card > .field label,#tab-ref .row2 .field label{font-size:calc(14px * var(--fs));margin-bottom:3px;}
+  #tab-extra .field,#tab-ref .card > .field,#tab-ref .row2 .field{margin-bottom:8px;}
+  #tab-extra .btn-primary,#tab-ref .btn-primary{margin-top:4px;padding:11px;}
+  .month-head{min-height:28px;display:flex;align-items:center;gap:8px;margin:0 0 6px;}
+  .month-head h2{margin:0 auto 0 0 !important;}
+  .month-head .btn-secondary{flex:none;height:calc(28px * var(--fs));padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;font-size:calc(13px * var(--fs));}
+  #inputMonthCard .field{margin:0;}
+  #inputMonthCard .field input{height:calc(42px * var(--fs));padding:0 12px;font-size:calc(15px * var(--fs));}
+  #tab-input .hint{font-size:calc(12.5px * var(--fs));}
+  #tab-input .total-row{font-size:calc(16px * var(--fs));}
+  .add-chip-row input{border:1px solid var(--input-line);border-radius:12px;background:var(--input-bg);color:var(--ink);min-width:0;}
+  .add-chip-row button{border-radius:14px;font-size:calc(14px * var(--fs));}
+  .year-head{font-size:calc(15px * var(--fs));font-weight:700;padding:8px 0;border-bottom-width:1px;}
+  .year-head .yh-sum{font-size:calc(13px * var(--fs));font-weight:600;}
+  .month-row{padding:8px 0;font-size:calc(15px * var(--fs));}
+  .month-row .m{font-weight:400;} .month-row .a{color:var(--ink);font-weight:700;} .month-row.empty .a{font-weight:400;}
+  .expense-row{padding:8px 0;} .expense-row .info{font-size:calc(15px * var(--fs));} .expense-row .cat{font-weight:400;}
+  .expense-row .date,.event-row .desc{font-size:calc(13.5px * var(--fs));} #tab-ref .chip{font-size:calc(14px * var(--fs));} .expense-row .amt{font-size:calc(15px * var(--fs));}
+  .event-row{padding:8px 0;font-size:calc(15px * var(--fs));}
+  .info-view-row{padding:6px 0;} .info-view-row .ivl{font-size:calc(14px * var(--fs));font-weight:400;} .info-view-row .ivv{font-size:calc(15px * var(--fs));}
+  #linkFields .info-view-row .ivv{overflow-wrap:anywhere;}
+  #tab-ref .fold-head{justify-content:flex-start;gap:0;}
+  .fold-head .ibtn,.set-sec .ibtn{margin-left:9px;flex:none;}
+  #tab-ref .fold-head .icon-btn{margin-left:auto;height:28px;order:1;}
+  #tab-ref .icon-btn.on{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .fold-card.folded .fold-head .ibtn,.fold-card.folded .fold-head .icon-btn{display:none;}
+  #tab-ref > .fold-card.folded > .fold-head{margin:0 !important;} #tab-ref > .fold-card.folded{padding-top:8px;padding-bottom:8px;}
+  .fold-card.folded > .tip{display:none;}
+  /* значок раскрытия: круг с уголком; закрыто — светлый, вниз; открыто — тёмный, вверх */
+  .set-sec{justify-content:flex-start;}
+  #tab-ref .fold-head::before,.set-sec:not(.fixed)::before{content:"";order:2;flex:none;margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--primary);border:1px solid var(--primary);box-sizing:border-box;}
+  #tab-ref .fold-card:not(.folded) .fold-head:has(.icon-btn)::before{margin-left:10px;}
+  #tab-ref .fold-head::after,.set-sec:not(.fixed)::after{content:"";order:3;flex:none;box-sizing:border-box;width:10px;height:10px;margin:0 9px 0 -19px;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:translateY(2.5px) rotate(45deg);transition:none;}
+  #tab-ref .folded .fold-head::before,.set-sec.folded:not(.fixed)::before{background:var(--primary-soft);border-color:var(--pline);}
+  #tab-ref .folded .fold-head::after,.set-sec.folded:not(.fixed)::after{border-color:var(--primary-ink);transform:translateY(-2px) rotate(225deg);}
+  .set-card .set-sec{padding:8px 0;min-height:28px;} .set-card .set-sec.fixed{padding:8px 0;}
+  .year-head .yh-sum::after,.year-head.folded .yh-sum::after{content:"";display:inline-block;box-sizing:border-box;width:9px;height:9px;margin:0 3px 0 11px;border:solid var(--primary);border-width:2.5px 0 0 2.5px;transform:translateY(2px) rotate(45deg);}
+  .year-head.folded .yh-sum::after{transform:translateY(-3px) rotate(225deg);}
+  /* активный выбор в настройках — тёмный, как переключатели */
+  .font-seg button.active,.theme-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .theme-btn.active .dots i{border-color:rgba(255,255,255,.75);}
+  #fitDiag{display:none;}
+  .set-grp .tip{margin-top:0;}
 </style>
 </head>
 <body>
@@ -817,15 +871,13 @@
         <div class="cc-row"><span>⚠ После синхронизации есть данные, которые требуют решения: <b class="cc-n"></b></span><button class="cc-open">Решить</button></div>
       </div>
 
-      <div class="card compact-card">
-        <div class="month-row-top">
-          <div class="field" style="margin:0;flex:1"><label for="inputMonth">Месяц</label>
-            <input type="month" id="inputMonth"></div>
-          <div class="month-btns">
-            <button class="btn-secondary" id="inputBackToTodayBtn" style="display:none">↩ Текущий</button>
-            <button class="btn-secondary" id="inputBackToPrevBtn" style="display:none">← Прошлый</button>
-          </div>
+      <div class="card compact-card" id="inputMonthCard">
+        <div class="month-head">
+          <h2>Месяц</h2>
+          <button class="btn-secondary" id="inputBackToTodayBtn">Текущий</button>
+          <button class="btn-secondary" id="inputBackToPrevBtn">Прошлый</button>
         </div>
+        <div class="field"><input type="month" id="inputMonth" aria-label="Месяц"></div>
         <div class="hint" id="noPrevMonthHint"></div>
       </div>
 
@@ -901,9 +953,9 @@
       </div>
 
       <div class="card">
-        <h2>История по месяцам</h2>
+        <h2>История</h2>
         <div class="field" style="margin-bottom:8px">
-          <input type="text" id="monthSearch" placeholder="Поиск: например 2025 или 06">
+          <input type="text" id="monthSearch" placeholder="Поиск: 2025, 06, октябрь">
         </div>
         <div class="month-list" id="monthList"></div>
       </div>
@@ -918,42 +970,41 @@
           <button class="back-arrow-btn" id="cancelEditExpenseBtn" style="display:none" title="Отменить редактирование, вернуться к новой записи">←</button>
           <h2 id="extraFormTitle">Новая запись</h2>
         </div>
-        <div class="field"><label>Дата</label><input type="date" id="ex_date"></div>
-        <div class="field"><label>Категория</label>
-          <select id="ex_category"></select>
+        <div class="row2">
+          <div class="field"><label>Дата</label><input type="date" id="ex_date"></div>
+          <div class="field"><label>Сумма, грн</label>
+            <input type="number" inputmode="decimal" id="ex_amount" placeholder="—"></div>
         </div>
-        <div class="field"><label>Сумма, грн</label>
-          <input type="number" inputmode="decimal" id="ex_amount" placeholder="—"></div>
-        <div class="field" style="margin-bottom:0"><label>Примечание (необязательно)</label>
-          <input type="text" id="ex_note" placeholder="Например: абонплата за январь"></div>
+        <div class="row2">
+          <div class="field"><label>Категория</label><select id="ex_category"></select></div>
+          <div class="field"><label>Примечание</label>
+            <input type="text" id="ex_note" placeholder="Не обязательно"></div>
+        </div>
         <button class="btn-primary" id="addExpenseBtn">Добавить расход</button>
       </div>
 
       <div class="card">
-        <h2>По категориям</h2>
-        <div class="row2" style="margin-bottom:10px">
-          <div class="field" style="margin-bottom:0">
-            <label>Период</label>
-            <select id="extraCatPeriodType">
-              <option value="all">Итого</option>
-              <option value="year">Год</option>
-              <option value="month">Месяц</option>
-            </select>
+        <div class="cat-head">
+          <h2>Категории</h2>
+          <div class="seg" id="segExtraCat">
+            <button class="seg-btn active" data-v="all">Всё</button>
+            <button class="seg-btn" data-v="year">Год</button>
+            <button class="seg-btn" data-v="month">Месяц</button>
           </div>
-          <div class="field" style="margin-bottom:0">
-            <label id="extraCatPeriodValueLabel">&nbsp;</label>
-            <select id="extraCatYear" style="display:none"></select>
-            <input type="month" id="extraCatMonth" style="display:none">
-          </div>
+        </div>
+        <select id="extraCatPeriodType" style="display:none" aria-hidden="true"><option value="all">Итого</option><option value="year">Год</option><option value="month">Месяц</option></select>
+        <div class="field cat-period" id="extraCatPeriod" style="display:none">
+          <select id="extraCatYear" style="display:none" aria-label="Год"></select>
+          <input type="month" id="extraCatMonth" style="display:none" aria-label="Месяц">
         </div>
         <div class="bar-list" id="extraCatBars"></div>
       </div>
 
       <div class="card">
-        <h2>Все записи</h2>
+        <h2>Записи</h2>
         <div class="row2" style="margin-bottom:8px">
           <div class="field" style="margin-bottom:0">
-            <input type="text" id="extraSearch" placeholder="Поиск: категория, примечание...">
+            <input type="text" id="extraSearch" placeholder="Поиск">
           </div>
           <div class="field" style="margin-bottom:0">
             <select id="extraFilterCategory"><option value="">Все категории</option></select>
@@ -968,27 +1019,26 @@
     <section class="tab-panel" id="tab-ref">
 
       <div class="card">
-        <h2>Ссылки на вкладке «Ввод»</h2>
-        <div class="info-note">Кнопки рядом с названием услуги. Если указан только адрес — кнопка открывает сайт. Если заполнен «Текст» — кнопка копирует его в буфер и открывает «Поделиться»; в тексте {показание} заменится текущим показанием (из формы или сохранённым за месяц), {расход} — расходом за месяц.</div>
+        <h2>Ссылки <button type="button" class="ibtn" data-tip="Кнопки рядом с названием услуги. Если указан только адрес — кнопка открывает сайт. Если заполнен «Текст» — кнопка копирует его в буфер и открывает «Поделиться»; в тексте {показание} заменится текущим показанием (из формы или сохранённым за месяц), {расход} — расходом за месяц." aria-label="Справка">i</button><button type="button" class="icon-btn" id="linkEditHead" aria-label="Править" title="Править">✏️</button></h2>
         <div id="linkFields"></div>
         <button class="btn-secondary" id="addLinkBtn" style="width:100%;text-align:center;margin-top:4px;display:none">+ Добавить ссылку</button>
-        <button class="btn-secondary" id="linkEditBtn" style="width:100%;text-align:center;margin-top:8px">✎ Редактировать</button>
+        <button class="btn-secondary" id="linkEditBtn" style="width:100%;text-align:center;margin-top:8px">✓ Готово</button>
       </div>
 
       <div class="card">
-        <h2>Информация по квартире</h2>
+        <h2>Квартира <button type="button" class="icon-btn" id="infoEditHead" aria-label="Править" title="Править">✏️</button></h2>
                 <div class="info-head-row"><span>Название</span><span>Значение</span></div>
         <div id="infoFields"></div>
         <button class="btn-secondary" id="addInfoFieldBtn" style="width:100%;text-align:center;margin-top:4px;display:none">+ Добавить поле</button>
-        <button class="btn-secondary" id="infoEditBtn" style="width:100%;text-align:center;margin-top:8px">✎ Редактировать</button>
+        <button class="btn-secondary" id="infoEditBtn" style="width:100%;text-align:center;margin-top:8px">✓ Готово</button>
         <div class="hint" id="infoSaveStatus" style="min-height:14px;margin-top:8px"></div>
       </div>
 
       <div class="card">
-        <h2>Категории доп. расходов</h2>
+        <h2>Категории расходов</h2>
                 <div class="chip-row" id="categoryChips"></div>
         <div class="add-chip-row">
-          <input type="text" id="newCategoryInput" placeholder="Название новой категории">
+          <input type="text" id="newCategoryInput" placeholder="Новая категория">
           <button id="addCategoryBtn">Добавить</button>
         </div>
       </div>
@@ -997,7 +1047,7 @@
         <h2>Категории событий</h2>
         <div class="chip-row" id="eventCategoryChips"></div>
         <div class="add-chip-row">
-          <input type="text" id="newEventCategoryInput" placeholder="Название новой категории">
+          <input type="text" id="newEventCategoryInput" placeholder="Новая категория">
           <button id="addEventCategoryBtn">Добавить</button>
         </div>
       </div>
@@ -1007,23 +1057,20 @@
           <button class="back-arrow-btn" id="cancelEditEventBtn" style="display:none" title="Отменить редактирование, вернуться к новому событию">←</button>
           <h2 id="eventFormTitle">Новое событие</h2>
         </div>
-        <div class="field"><label>Дата</label><input type="date" id="ev_date"></div>
         <div class="row2">
-          <div class="field"><label>Категория</label>
-            <select id="ev_category"></select>
-          </div>
-          <div class="field"><label>Тип события</label>
-            <input type="text" id="ev_type" placeholder="Поверка счётчика"></div>
+          <div class="field"><label>Дата</label><input type="date" id="ev_date"></div>
+          <div class="field"><label>Категория</label><select id="ev_category"></select></div>
         </div>
-        <div class="field"><label>Описание</label>
-          <input type="text" id="ev_desc" placeholder="Что произошло"></div>
-        <div class="field" style="margin-bottom:0"><label>Примечание (необязательно)</label>
-          <input type="text" id="ev_note" placeholder=""></div>
+        <div class="row2">
+          <div class="field"><label>Событие</label><input type="text" id="ev_type" placeholder="Поверка"></div>
+          <div class="field"><label>Описание</label><input type="text" id="ev_desc" placeholder="Что произошло"></div>
+        </div>
+        <div class="field"><label>Примечание</label><input type="text" id="ev_note" placeholder="Не обязательно"></div>
         <button class="btn-primary" id="addEventBtn">Добавить событие</button>
       </div>
 
       <div class="card">
-        <h2>Журнал событий</h2>
+        <h2>Журнал</h2>
                 <div id="eventList"></div>
       </div>
 
@@ -1080,8 +1127,8 @@
       <h3>Вид и настройки</h3>
       <div class="set-sec">Карточки на Главной</div>
       <div id="cardToggles"></div>
-      <div class="set-sec">Диаграмма «Динамика»</div>
-      <label class="set-row"><span>Тап по месяцу переключает «Основные услуги» и «Структуру расходов» на этот месяц</span><input type="checkbox" id="trendPickChk"></label>
+      <div class="set-sec" data-tip="Тап по месяцу на диаграмме показывает этот месяц в «Услугах» и «Структуре».">Динамика</div>
+      <label class="set-row"><span>Тап меняет месяц</span><input type="checkbox" id="trendPickChk"></label>
       <div class="set-sec">Тема</div>
       <div class="theme-grid" id="themeGrid"></div>
       <div class="set-sec">Задний фон</div>
@@ -1094,18 +1141,14 @@
       <div class="font-seg" id="fontSeg"></div>
       <div class="set-sec">Размер заголовков</div>
       <div class="font-seg head-seg" id="headSeg"></div>
-      <div class="set-sec">Ширина окна</div>
-      <div class="hint">Для больших экранов (на телефоне ничего не меняется). Настройка хранится на этом устройстве.</div>
+      <div class="set-sec" data-tip="Для больших экранов, на телефоне ничего не меняется.">Ширина окна</div>
       <select class="set-inp" id="widthSel"><option value="auto">Авто (1200 px, 2 колонки)</option><option value="narrow">Узко (480 px, как на телефоне)</option><option value="mid">Средне (800 px, 1 колонка)</option><option value="wide">Широко (1500 px, 2 колонки)</option><option value="full">Во всю ширину</option></select>
-      <div class="set-sec">Форма ввода показаний</div>
-      <div class="hint">Масштаб формы ввода (вместе с текстом), от 80% до 120%. «Авто» сжимает форму (не меньше 80%), только если она не помещается на экране.</div>
+      <div class="set-sec" data-tip="Масштаб формы ввода вместе с текстом. «Авто» сжимает форму (не меньше 80%), только если она не помещается на экране.">Форма ввода показаний</div>
       <select class="set-inp" id="fitSel"><option value="auto">Авто (только уменьшать)</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.2">120%</option></select>
       <div class="hint" id="fitDiag"></div>
-      <div class="set-sec">Плашка «Отменить»</div>
-      <div class="hint">Закрывается сама через (шаги отмены остаются в шапке ↶ до закрытия приложения):</div>
+      <div class="set-sec" data-tip="Через сколько плашка закроется сама. Шаги отмены остаются в шапке ↶ до закрытия приложения.">Плашка «Отменить»</div>
       <select class="set-inp" id="undoSecSel"><option value="0">Не закрывать</option><option value="10">10 секунд</option><option value="30">30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select>
-      <div class="set-sec">Защита входом</div>
-      <div class="hint" id="lockHint" style="margin-bottom:8px">Пароль (или PIN) при открытии приложения. Это защита экрана от посторонних, данные в браузере при этом не шифруются. Всё необязательно.</div>
+      <div class="set-sec" data-tip="Пароль или PIN при открытии приложения. Это защита экрана от посторонних, данные в браузере при этом не шифруются.">Защита входом</div>
       <div id="lockOff">
         <button class="btn-secondary" id="lockEnableBtn" style="width:100%;text-align:center">🔒 Включить защиту паролем</button>
       </div>
@@ -1127,22 +1170,19 @@
         <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-secondary" id="lockChangeBtn" style="flex:1;text-align:center">Сменить пароль</button><button class="btn-secondary" id="lockOffBtn" style="flex:1;text-align:center">Отключить</button></div>
         <button class="btn-secondary" id="lockNowBtn" style="width:100%;text-align:center;margin-top:8px">🔒 Заблокировать сейчас</button>
       </div>
-      <div class="set-sec">Синхронизация через GitHub</div>
-      <div class="hint" style="margin-bottom:8px">Телефон и компьютер обмениваются данными через ваш <b>приватный</b> репозиторий по кнопке ⟳. Подключение общее для всех приложений на mrtekhnik.github.io: если оно уже настроено в другом приложении, здесь ничего вводить не нужно.</div>
-      <div class="hint">Репозиторий (имя/репозиторий)</div>
+      <div class="set-sec" data-tip="Телефон и компьютер обмениваются данными через ваш приватный репозиторий по кнопке ⟳. Подключение общее для всех приложений на mrtekhnik.github.io: если оно уже настроено в другом приложении, здесь ничего вводить не нужно.">Синхронизация через GitHub</div>
+      <div class="hint">Репозиторий</div>
       <input class="set-inp" id="syRepo" name="gh-sync-repo" placeholder="mrtekhnik/sync" data-lpignore="true" data-form-type="other" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="hint">Токен доступа</div>
       <input class="set-inp pw-mask" id="syTok" type="text" name="gh-sync-token" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
-      <div class="hint">Жёлтая точка на ⟳, если есть несинхронизированные изменения — через:</div>
+      <div class="hint">Напомнить о синхронизации (жёлтая точка)</div>
       <select class="set-inp" id="syDelay"><option value="0">Сразу</option><option value="3600000">Через 1 ч</option><option value="10800000">Через 3 ч</option><option value="86400000">Через сутки</option></select>
       <div class="row2"><button class="btn-primary" id="sySave" style="padding:10px">Сохранить и проверить</button><button class="btn-secondary" id="syOff" style="text-align:center">Отключить</button></div>
       <div class="hint" id="sySt" style="margin-top:6px"></div>
-      <div class="set-sec">Экспорт в CSV</div>
-        <div class="info-note">Для открытия в Excel/Google Таблицах отдельно от этого приложения. В отличие от резервной копии — обратно уже не загрузить, только для просмотра/анализа.</div>
+      <div class="set-sec" data-tip="Для просмотра в Excel или Google Таблицах. Загрузить обратно нельзя — для этого есть резервная копия.">Экспорт в CSV</div>
         <button class="btn-secondary" id="exportMonthlyCsvBtn" style="width:100%;text-align:center;margin-bottom:8px">Показания и оплаты (.csv)</button>
         <button class="btn-secondary" id="exportExtraCsvBtn" style="width:100%;text-align:center">Доп. расходы (.csv)</button>
-      <div class="set-sec">Резервная копия</div>
-        <div class="info-note">Все данные хранятся только в этом браузере на этом устройстве. Если очистить кэш, переустановить Chrome или перейти на новый телефон — данные пропадут. Регулярно сохраняйте копию файлом. Кнопка сама выбирает способ: где есть окно «Сохранить как…» — предложит выбрать папку и имя; иначе откроет «Поделиться»; если и его нет — скачает файл в «Загрузки».</div>
+      <div class="set-sec" data-tip="Данные хранятся только в этом браузере. Если очистить его данные, переустановить Chrome или сменить телефон, они пропадут — сохраняйте копию файлом. Кнопка предложит выбрать папку, иначе откроет «Поделиться» или скачает файл в «Загрузки».">Резервная копия</div>
         <div class="hint" id="lastBackupHint" style="margin-bottom:10px"></div>
         <button class="btn-primary" id="backupExportBtn">Скачать резервную копию (.json)</button>
         <div style="height:10px"></div>
@@ -1151,13 +1191,12 @@
         <div class="hint" id="backupStatus" style="margin-top:8px"></div>
         <div style="height:14px"></div>
         <button class="btn-danger-text" id="resetAllBtn" style="width:100%;text-align:center;border:1px solid var(--danger-soft);border-radius:var(--radius-sm);padding:10px">Удалить все данные и начать заново</button>
-      <div class="set-sec">О приложении</div>
+      <div class="set-sec" data-tip="Настройки вида хранятся в этом браузере и не входят в резервную копию данных.">О приложении</div>
       <div class="app-footer" id="appFooter"></div>
       <button class="btn-secondary" id="syncNowBtn" style="width:100%;text-align:center;margin-bottom:8px">⟳ Синхронизировать</button>
       <button class="btn-secondary" id="checkUpdateBtn" style="width:100%;text-align:center">🔄 Проверить обновление</button>
       <div class="hint" id="updateStatus" style="text-align:center;margin:6px 0 14px"></div>
-      <div class="hint set-end" style="margin-top:8px">Настройки вида хранятся в этом браузере и не входят в резервную копию данных.</div>
-      <button class="btn-primary" id="settingsClose" style="margin-top:12px">Готово</button>
+      <button class="btn-primary set-end" id="settingsClose" style="margin-top:12px">Готово</button>
     </div>
   </div>
 
@@ -2351,7 +2390,7 @@ function loadFormFromMonth(key){
       }
       if(prev.deliveryPayment!=null && prev.deliveryPayment!==""){
         document.getElementById(FORM_MAP.deliveryPayment).value = prev.deliveryPayment;
-        document.getElementById("autohint_deliveryPayment").textContent = "Подставлено из прошлого месяца — можно изменить";
+        document.getElementById("autohint_deliveryPayment").textContent = "Из прошлого месяца";
       }
     }
   }
@@ -2369,7 +2408,7 @@ function updateInputHints(key){
   var prev = data.monthly[prevKey];
 
   document.getElementById("noPrevMonthHint").textContent = prev ? "" :
-    "Нет данных за предыдущий месяц — расход посчитать не получится, это нормально для первой записи.";
+    "Нет данных за прошлый месяц — расход не посчитать.";
 
   ["gas","el","water"].forEach(function(kind){
     var readingId = kind==="el" ? "elReading" : kind+"Reading";
@@ -2388,10 +2427,10 @@ function updateInputHints(key){
         hintEl.textContent = "⚠ Меньше пред. ("+fmtNum(prevVal,unit)+")! Проверьте.";
         hintEl.classList.add("hint-warn");
       } else {
-        hintEl.textContent = "Расход: "+fmtNum(diff, unit)+" · пред. "+fmtNum(prevVal,"").trim();
+        hintEl.textContent = "+"+fmtNum(diff, unit)+" · было "+fmtNum(prevVal,"").trim();
       }
     } else {
-      hintEl.textContent = hasPrev ? "Пред.: "+fmtNum(prevVal,unit) : "";
+      hintEl.textContent = hasPrev ? "Было: "+fmtNum(prevVal,unit) : "";
     }
   });
 }
@@ -2419,8 +2458,8 @@ inputMonthEl.addEventListener("change", function(){
   loadFormFromMonth(inputMonthEl.value);
 });
 function updateInputBackToTodayBtn(){
-  document.getElementById("inputBackToTodayBtn").style.display = (inputMonthEl.value===todayMonthKey()) ? "none" : "block";
-  document.getElementById("inputBackToPrevBtn").style.display = (inputMonthEl.value===prevMonthKey(todayMonthKey())) ? "none" : "block";
+  document.getElementById("inputBackToTodayBtn").classList.toggle("is-cur", inputMonthEl.value===todayMonthKey());
+  document.getElementById("inputBackToPrevBtn").classList.toggle("is-cur", inputMonthEl.value===prevMonthKey(todayMonthKey()));
 }
 document.getElementById("inputBackToTodayBtn").addEventListener("click", function(){
   inputMonthEl.value = todayMonthKey();
@@ -2526,12 +2565,15 @@ function renderInputTab_afterSave(){
   fitInputCard();
 }
 
+var MONTH_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function monthOnly(k){ return MONTH_RU[parseInt(k.slice(5,7),10)-1] || k; }
+function dateRu(d){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d||""); return m ? m[3]+"."+m[2]+"."+m[1] : (d||""); }
 var monthYearFold = {};
 function renderMonthList(){
   var keys = monthKeys().slice().sort().reverse();
   var query = (document.getElementById("monthSearch").value || "").trim().toLowerCase();
   if(query){
-    keys = keys.filter(function(k){ return k.toLowerCase().indexOf(query)>-1; });
+    keys = keys.filter(function(k){ return k.toLowerCase().indexOf(query)>-1 || (monthOnly(k)+" "+k.slice(0,4)).toLowerCase().indexOf(query)>-1; });
   }
   if(!monthKeys().length){
     document.getElementById("monthList").innerHTML = '<div class="empty-state">Пока нет ни одной записи. Выберите месяц выше и заполните форму.</div>';
@@ -2545,7 +2587,7 @@ function renderMonthList(){
     var m = data.monthly[k];
     var filled = hasAnyPayment(m);
     return '<div class="month-row'+(filled?"":" empty")+'" data-key="'+k+'">'+
-      '<span class="m">'+k+'</span><span class="a">'+(filled? fmt(monthTotal(m)) : "нет данных")+'</span></div>';
+      '<span class="m">'+monthOnly(k)+'</span><span class="a">'+(filled? fmt(monthTotal(m)) : "нет данных")+'</span></div>';
   };
   // группировка по годам: раскрыт свежий год и год выбранного месяца; при поиске раскрыто всё
   var years = [], byYear = {};
@@ -2694,12 +2736,15 @@ function updateExtraCatPeriodVisibility(){
   var type = document.getElementById("extraCatPeriodType").value;
   document.getElementById("extraCatYear").style.display = type==="year" ? "block" : "none";
   document.getElementById("extraCatMonth").style.display = type==="month" ? "block" : "none";
-  document.getElementById("extraCatPeriodValueLabel").textContent =
-    type==="year" ? "Год" : (type==="month" ? "Месяц" : "");
+  document.getElementById("extraCatPeriod").style.display = type==="all" ? "none" : "block";
+  document.querySelectorAll("#segExtraCat .seg-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-v")===type); });
 }
 document.getElementById("extraCatPeriodType").addEventListener("change", function(){
   updateExtraCatPeriodVisibility();
   renderExtraCatBars();
+});
+document.querySelectorAll("#segExtraCat .seg-btn").forEach(function(b){
+  b.addEventListener("click", function(){ var t = document.getElementById("extraCatPeriodType"); t.value = b.getAttribute("data-v"); t.dispatchEvent(new Event("change")); });
 });
 document.getElementById("extraCatYear").addEventListener("change", renderExtraCatBars);
 document.getElementById("extraCatMonth").addEventListener("change", renderExtraCatBars);
@@ -2723,9 +2768,10 @@ function renderExtraCatBars(){
     listEl.innerHTML = '<div class="empty-state">Нет расходов за выбранный период.</div>';
     return;
   }
-  listEl.innerHTML = Object.keys(totals).map(function(c){
+  var all = Object.values(totals).reduce(function(a,v){ return a+v; }, 0);
+  listEl.innerHTML = Object.keys(totals).sort(function(a,b){ return totals[b]-totals[a]; }).map(function(c){
     var pct = Math.round(totals[c]/max*100);
-    return '<div class="bar-item"><div class="bl-top"><span>'+c+'</span><span>'+fmtZ(totals[c])+'</span></div>'+
+    return '<div class="bar-item"><div class="bl-top"><span>'+c+'</span><span class="bl-right"><span class="bl-pct">'+(totals[c] ? Math.round(totals[c]/all*100)+"%" : "")+'</span><span class="bl-cost">'+fmtZ(totals[c])+'</span></span></div>'+
       '<div class="bl-track"><div class="bl-fill" style="width:'+pct+'%;background:var(--accent)"></div></div></div>';
   }).join("");
 }
@@ -2750,7 +2796,7 @@ function renderExtraList(){
     items = items.filter(function(e){
       return (e.category||"").toLowerCase().indexOf(query)>-1 ||
              (e.note||"").toLowerCase().indexOf(query)>-1 ||
-             (e.date||"").indexOf(query)>-1;
+             (e.date||"").indexOf(query)>-1 || dateRu(e.date).indexOf(query)>-1;
     });
   }
   if(!data.extra.length){
@@ -2763,7 +2809,7 @@ function renderExtraList(){
   }
   var rowHtml = function(e){
     return '<div class="expense-row" data-id="'+e.id+'">'+
-      '<div class="info"><div class="cat">'+e.category+'</div><div class="date">'+e.date+(e.note? " · "+e.note : "")+'</div></div>'+
+      '<div class="info"><div class="cat">'+e.category+'</div><div class="date">'+dateRu(e.date)+(e.note? " · "+e.note : "")+'</div></div>'+
       '<div style="display:flex;align-items:center;gap:8px"><span class="amt">'+fmt(e.amount)+'</span>'+
       '<button class="btn-danger-text" data-del="'+e.id+'">✕</button></div></div>';
   };
@@ -2954,10 +3000,11 @@ var infoEdit = false;
 function renderInfoFields(){
   var wrap = document.getElementById("infoFields");
   document.getElementById("addInfoFieldBtn").style.display = infoEdit ? "block" : "none";
-  document.getElementById("infoEditBtn").textContent = infoEdit ? "✓ Готово" : "✎ Редактировать";
+  document.getElementById("infoEditBtn").style.display = infoEdit ? "block" : "none";   // «Готово» внизу — только во время правки
+  var hb = document.getElementById("infoEditHead"); hb.textContent = infoEdit ? "✓" : "✏️"; hb.classList.toggle("on", infoEdit);
   var vis = visInfo();
   if(!vis.length){
-    wrap.innerHTML = '<div class="empty-state">Полей пока нет — нажмите «Редактировать» и добавьте первое.</div>';
+    wrap.innerHTML = '<div class="empty-state">Полей пока нет — нажмите ✏️ и добавьте первое.</div>';
     return;
   }
   if(!infoEdit){
@@ -3039,6 +3086,7 @@ function renderInfoFields(){
 }
 
 function exitInfoEdit(){ infoEdit = false; renderInfoFields(); }
+document.getElementById("infoEditHead").addEventListener("click", function(){ document.getElementById("infoEditBtn").click(); });
 document.getElementById("infoEditBtn").addEventListener("click", function(){
   if(infoEdit){ navClose("infoedit", exitInfoEdit); }
   else { infoEdit = true; renderInfoFields(); navPush("infoedit", exitInfoEdit); }
@@ -3114,7 +3162,7 @@ function renderEventList(){
   }
   document.getElementById("eventList").innerHTML = items.map(function(e){
     return '<div class="event-row" data-id="'+e.id+'"><div class="top"><span>'+e.type+'</span>'+
-      '<span style="display:flex;align-items:center;gap:8px">'+e.date+
+      '<span style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:calc(13px * var(--fs));color:var(--muted)">'+dateRu(e.date)+
       '<button class="btn-danger-text" data-del-ev="'+e.id+'" style="padding:2px 4px">✕</button></span></div>'+
       '<div class="desc">'+e.category+(e.description? " · "+e.description : "")+(e.note? " · "+e.note : "")+'</div></div>';
   }).join("");
@@ -3217,8 +3265,9 @@ function renderLinkFields(){
   var wrap = document.getElementById("linkFields");
   var rows = linkRows();
   document.getElementById("addLinkBtn").style.display = linkEdit ? "block" : "none";
-  document.getElementById("linkEditBtn").textContent = linkEdit ? "✓ Готово" : "✎ Редактировать";
-  if(!rows.length){ wrap.innerHTML = '<div class="empty-state">Ссылок нет — нажмите «Редактировать» и добавьте первую.</div>'; return; }
+  document.getElementById("linkEditBtn").style.display = linkEdit ? "block" : "none";   // «Готово» внизу — только во время правки
+  var hb = document.getElementById("linkEditHead"); hb.textContent = linkEdit ? "✓" : "✏️"; hb.classList.toggle("on", linkEdit);
+  if(!rows.length){ wrap.innerHTML = '<div class="empty-state">Ссылок нет — нажмите ✏️ и добавьте первую.</div>'; return; }
   if(!linkEdit){
     var bn = {}; LINK_BLOCKS.forEach(function(x){ bn[x[0]] = x[1]; });
     wrap.innerHTML = rows.map(function(l){
@@ -3265,6 +3314,7 @@ function renderLinkFields(){
   });
 }
 function exitLinkEdit(){ linkEdit = false; renderLinkFields(); }
+document.getElementById("linkEditHead").addEventListener("click", function(){ document.getElementById("linkEditBtn").click(); });
 document.getElementById("linkEditBtn").addEventListener("click", function(){
   if(linkEdit){ navClose("linkedit", exitLinkEdit); }
   else { linkEdit = true; renderLinkFields(); navPush("linkedit", exitLinkEdit); }
@@ -3291,7 +3341,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.6";
+var APP_VERSION = "3.7";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3816,10 +3866,13 @@ document.getElementById("settingsSheetBg").addEventListener("click", function(e)
     h.parentNode.insertBefore(card, n);
     card.appendChild(h); card.appendChild(grp);
     var key = h.textContent.trim();
+    if(h.getAttribute("data-tip")){ var ib = document.createElement("button"); ib.type = "button"; ib.className = "ibtn"; ib.textContent = "i"; ib.setAttribute("aria-label","Справка"); ib.setAttribute("data-tip", h.getAttribute("data-tip")); h.appendChild(ib); }
+    if(key==="Динамика") key = "Диаграмма «Динамика»";   // прежний ключ сворачивания
     if(key==="Резервная копия" || key==="О приложении"){ h.classList.add("fixed"); return; }   // не сворачиваются
     var folded = key in prefs.setFold ? !!prefs.setFold[key] : true;      // по умолчанию свёрнуты
     h.classList.toggle("folded", folded); grp.classList.toggle("folded", folded);
-    h.addEventListener("click", function(){
+    h.addEventListener("click", function(e){
+      if(e.target.closest(".ibtn")){ if(h.classList.contains("folded")){ h.classList.remove("folded"); grp.classList.remove("folded"); prefs.setFold[key] = false; savePrefs(); } return; }
       var f = !h.classList.contains("folded");
       h.classList.toggle("folded", f); grp.classList.toggle("folded", f);
       prefs.setFold[key] = f; savePrefs();
@@ -3900,15 +3953,16 @@ document.getElementById("mainEditMonthBtn").addEventListener("click", openMonthS
 document.addEventListener("click", function(e){
   var b = e.target.closest(".ibtn"); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  var holder = b.closest(".card-head, .total-row, h2") || b.parentNode;
-  var nxt = holder.nextElementSibling;
-  var open = nxt && nxt.classList.contains("tip");
+  var holder = b.closest(".card-head, .total-row, h2, .set-sec") || b.parentNode;
+  var open = b.classList.contains("on");
   document.querySelectorAll(".tip").forEach(function(t){ t.remove(); });
   document.querySelectorAll(".ibtn.on").forEach(function(x){ x.classList.remove("on"); });
   if(open) return;
   var tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("role","note");
   tip.textContent = b.getAttribute("data-tip") || "";
-  holder.parentNode.insertBefore(tip, holder.nextSibling); b.classList.add("on");
+  if(holder.classList.contains("set-sec")) holder.nextElementSibling.insertBefore(tip, holder.nextElementSibling.firstChild);   // внутрь группы: сворачивается вместе с ней
+  else holder.parentNode.insertBefore(tip, holder.nextSibling);
+  b.classList.add("on");
 });
 document.getElementById("reminderSum").addEventListener("click", function(){ remOpen = !remOpen; renderReminders(); });
 document.getElementById("msCancel").addEventListener("click", closeMonthSheet);

@@ -4,9 +4,9 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0;const 
 await p.addInitScript(d=>{if(!localStorage.getItem('utilityTrackerData_v1'))localStorage.setItem('utilityTrackerData_v1',d)},fs.readFileSync(process.argv[2],'utf8'));
 await p.goto('http://localhost:8780/index.html');await p.waitForTimeout(600);
 await p.click('.tab-btn[data-tab="ref"]');await p.waitForTimeout(300);
-const hs=await p.$$eval('#tab-ref h2',e=>e.map(x=>x.textContent.trim()));console.log('  порядок:',hs.join(' | '));
-ok(hs.indexOf('Информация по квартире')+1===hs.indexOf('Категории доп. расходов'),'«Категории доп. расходов» сразу после «Информации по квартире»');
-ok(hs.indexOf('Категории доп. расходов')<hs.indexOf('Категории событий'),'категории расходов выше категорий событий');
+const hs=await p.$$eval('#tab-ref h2',e=>e.map(x=>x.firstChild.textContent.trim()));console.log('  порядок:',hs.join(' | '));
+ok(hs.indexOf('Квартира')+1===hs.indexOf('Категории расходов'),'«Категории доп. расходов» сразу после «Информации по квартире»');
+ok(hs.indexOf('Категории расходов')<hs.indexOf('Категории событий'),'категории расходов выше категорий событий');
 ok(await p.$$eval('#categoryChips .chip, #categoryChips > *',e=>e.length)>0,'чипы категорий на месте');
 await p.fill('#newCategoryInput','Тест-кат');await p.click('#addCategoryBtn');await p.waitForTimeout(200);
 ok(await p.$$eval('#categoryChips *',e=>e.some(x=>x.textContent.includes('Тест-кат'))),'добавление категории работает');
