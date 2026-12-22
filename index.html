@@ -679,7 +679,15 @@
   .year-head .yh-sum::after,.year-head.folded .yh-sum::after{content:"";display:inline-block;box-sizing:border-box;width:9px;height:9px;margin:0 3px 0 11px;border:solid var(--primary);border-width:2.5px 0 0 2.5px;transform:translateY(2px) rotate(45deg);}
   .year-head.folded .yh-sum::after{transform:translateY(-3px) rotate(225deg);}
   /* введённые показания и суммы — жирнее подписей над полями, как суммы на главной */
-  #tab-input input[type=number],#monthSheetBg input[type=number],#ex_amount{font-weight:600;}
+  #tab-input input[type=number],#monthSheetBg input[type=number],#ex_amount{font-weight:700;font-size:calc(15px * var(--fs));}
+  .sheet .ms-head{display:flex;align-items:center;margin:0 0 10px;font-size:calc(17px * var(--fs));color:var(--primary-ink);} .ms-head .ibtn{margin-left:9px;}
+  .ms-svc{border-left:3px solid var(--line);padding-left:11px;margin-bottom:9px;}
+  .ms-svc[data-s=gas]{border-color:var(--gas);} .ms-svc[data-s=el]{border-color:var(--electro);} .ms-svc[data-s=water]{border-color:var(--water);} .ms-svc[data-s=rent]{border-color:var(--rent);}
+  .sheet .ms-svc .svc-t{font-size:calc(14px * var(--fs));margin:0 0 3px;}
+  .sheet .ms-svc .sg{gap:10px;margin:0;} .sheet .ms-svc .sg label{font-weight:600;}
+  .sheet .ms-svc .sg input{height:calc(38px * var(--fs));padding:0 11px;border-radius:12px;}
+  .ms-svc .warnline{font-size:calc(12.5px * var(--fs));margin-top:2px;} #msw_auto{color:var(--accent-ink);} .ms-svc .warnline:empty{display:none;}
+  #monthSheetBg .row2 .btn-secondary,#monthSheetBg .row2 .btn-primary{height:calc(42px * var(--fs));margin:0;padding:0 12px;display:flex;align-items:center;justify-content:center;border-radius:14px;}
   #tab-input input[type=number]::placeholder,#monthSheetBg input[type=number]::placeholder,#ex_amount::placeholder{font-weight:400;}
   /* активный выбор в настройках — тёмный, как переключатели */
   .font-seg button.active,.theme-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
@@ -1210,19 +1218,24 @@
 
   <div class="sheet-bg" id="monthSheetBg">
     <div class="sheet">
-      <h3 id="msTitle">Данные месяца</h3>
-      <div class="hint" id="msSub" style="margin-bottom:4px"></div>
+      <h3 class="ms-head"><span id="msTitle">Месяц</span><button type="button" class="ibtn" id="msInfo" aria-label="Справка">i</button></h3>
+      <div class="ms-svc" data-s="gas">
       <div class="svc-t">🔥 Газ</div>
       <div class="sg"><div><label>Показание, м³</label><input type="number" inputmode="decimal" id="ms_gasReading" placeholder="—"></div><div><label>Оплата, грн</label><input type="number" inputmode="decimal" id="ms_gasPayment" placeholder="—"></div></div>
       <div class="warnline" id="msw_gas"></div>
+      </div><div class="ms-svc" data-s="el">
       <div class="svc-t">💡 Свет</div>
       <div class="sg"><div><label>Показание, кВт·ч</label><input type="number" inputmode="decimal" id="ms_elReading" placeholder="—"></div><div><label>Оплата, грн</label><input type="number" inputmode="decimal" id="ms_elPayment" placeholder="—"></div></div>
       <div class="warnline" id="msw_el"></div>
+      </div><div class="ms-svc" data-s="water">
       <div class="svc-t">💧 Вода</div>
       <div class="sg"><div><label>Показание, м³</label><input type="number" inputmode="decimal" id="ms_waterReading" placeholder="—"></div><div><label>Оплата, грн</label><input type="number" inputmode="decimal" id="ms_waterPayment" placeholder="—"></div></div>
       <div class="warnline" id="msw_water"></div>
-      <div class="svc-t">🏢 Квартплата и 🚚 доставка газа</div>
+      </div><div class="ms-svc" data-s="rent">
+      <div class="svc-t">🏢 Квартплата и доставка газа</div>
       <div class="sg"><div><label>Квартплата, грн</label><input type="number" inputmode="decimal" id="ms_rent" placeholder="—"></div><div><label>Доставка газа, грн</label><input type="number" inputmode="decimal" id="ms_deliveryPayment" placeholder="—"></div></div>
+      <div class="warnline" id="msw_auto"></div>
+      </div>
       <div class="row2" style="margin-top:10px">
         <button class="btn-secondary" id="msCancel" style="width:100%;text-align:center">Отмена</button>
         <button class="btn-primary" id="msSave" style="width:100%">Сохранить</button>
@@ -3349,7 +3362,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "3.9";
+var APP_VERSION = "4.0";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3940,10 +3953,10 @@ function msWarn(){
     var cur = parseFloat(document.getElementById(MS_ID[t[1]]).value);
     var pv = prev ? prev[t[1]] : null;
     if(!isNaN(cur) && pv!=null && pv!==""){
-      el.textContent = cur<pv ? "⚠ Меньше предыдущего ("+fmtNum(pv,t[2])+")! Проверьте." : "Расход: "+fmtNum(cur-pv,t[2])+" (пред. "+fmtNum(pv,t[2])+")";
+      el.textContent = cur<pv ? "⚠ Меньше прошлого: было "+fmtNum(pv,"").trim() : "+"+fmtNum(cur-pv,t[2])+" · было "+fmtNum(pv,"").trim();
       el.style.color = cur<pv ? "var(--danger)" : "var(--muted)";
     } else {
-      el.textContent = (pv!=null && pv!=="") ? "Пред.: "+fmtNum(pv,t[2]) : "";
+      el.textContent = (pv!=null && pv!=="") ? "Было: "+fmtNum(pv,t[2]) : "";
       el.style.color = "var(--muted)";
     }
   });
@@ -3963,8 +3976,10 @@ function openMonthSheet(){
       if(pr.deliveryPayment!=null && pr.deliveryPayment!=="") document.getElementById(MS_ID.deliveryPayment).value = pr.deliveryPayment;
     }
   }
-  document.getElementById("msTitle").textContent = (isNew ? "Ввод данных: " : "Изменение данных: ") + msKey;
-  document.getElementById("msSub").textContent = isNew ? "Месяц ещё не заполнен. Квартплата и доставка подставлены из прошлого месяца." : "При сохранении изменений будет предупреждение и кнопка «↶ Отменить».";
+  document.getElementById("msTitle").textContent = monthOnly(msKey)+" "+msKey.slice(0,4);
+  var inf = document.getElementById("msInfo"); inf.classList.remove("on"); document.querySelectorAll("#monthSheetBg .tip").forEach(function(t){ t.remove(); });
+  inf.setAttribute("data-tip", isNew ? "Месяц ещё не заполнен. Квартплата и доставка газа подставляются из прошлого месяца." : "При сохранении изменений появится предупреждение и кнопка «↶ Отменить».");
+  document.getElementById("msw_auto").textContent = isNew && (document.getElementById(MS_ID.rent).value || document.getElementById(MS_ID.deliveryPayment).value) ? "Из прошлого месяца" : "";
   msWarn();
   document.getElementById("monthSheetBg").classList.add("show");
   navPush("month", hideMonthSheet);
@@ -3976,7 +3991,7 @@ document.getElementById("mainEditMonthBtn").addEventListener("click", openMonthS
 document.addEventListener("click", function(e){
   var b = e.target.closest(".ibtn"); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  var holder = b.closest(".card-head, .total-row, h2, .set-sec") || b.parentNode;
+  var holder = b.closest(".card-head, .total-row, h2, h3, .set-sec") || b.parentNode;
   var open = b.classList.contains("on");
   document.querySelectorAll(".tip").forEach(function(t){ t.remove(); });
   document.querySelectorAll(".ibtn.on").forEach(function(x){ x.classList.remove("on"); });
