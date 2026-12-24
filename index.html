@@ -700,10 +700,11 @@
   .theme-btn.active .dots i{border-color:rgba(255,255,255,.75);}
   #fitDiag{display:none;}
   .set-grp .tip{margin-top:0;}
-  /* ===== единые размеры (4.3, «Схема стиля» в ROADMAP.md): поля 12, кнопки 14, подписи над полями 13, второстепенный текст 13 ===== */
-  body input:not([type=checkbox]):not([type=color]),body select,body textarea{border-radius:12px !important;}
-  body .btn-primary,body .btn-secondary,#deleteMonthBtn,#resetAllBtn,#lockGo{border-radius:14px !important;}
-  .month-head .btn-secondary{border-radius:999px !important;}
+  /* ===== единые размеры (4.3, «Схема стиля» в ROADMAP.md): поля, кнопки и плитки 10, карточки 16, подписи над полями 13, второстепенный текст 13 ===== */
+  body input:not([type=checkbox]):not([type=color]),body select,body textarea{border-radius:10px !important;}
+  body .btn-primary,body .btn-secondary,#deleteMonthBtn,#resetAllBtn,#lockGo,.kpi,.tip,.theme-btn,.font-seg button,.add-chip-row button,#trendCompareToggle{border-radius:10px !important;}
+  body .card,body .set-card{border-radius:16px !important;}
+  /* овальными намеренно остаются: переключатели .seg, значки .icon-btn (✏, ⋯), ссылки, отметки месяца, метки категорий */
   body .field label,body .sg label,body .sheet label:not(.set-row):not(.btn-secondary):not(.hex){font-size:calc(13px * var(--fs)) !important;}
   body .hint,body .warnline,body .bar-list .bar-item .bl-delta,body .expense-row .date{font-size:calc(13px * var(--fs)) !important;}
   #hint_gas:not(.hint-warn),#hint_el:not(.hint-warn),#hint_water:not(.hint-warn){white-space:nowrap;}
@@ -3392,7 +3393,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.3";
+var APP_VERSION = "4.4";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
