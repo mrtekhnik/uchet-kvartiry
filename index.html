@@ -598,8 +598,8 @@
   .reminder-card.collapsed #reminderList{display:none;}
   .reminder-card:not(.collapsed) #reminderList{margin-top:8px;}
   /* значок i и подсказка; значок «ввести» */
-  .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary-ink);background:transparent;color:var(--primary-ink);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
-  .ibtn.on{background:var(--primary);color:#fff;}
+  .ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--pline);background:transparent;color:var(--muted);font:italic 700 13px/1 Georgia,serif;margin-left:6px;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0;}
+  .ibtn.on{background:var(--primary);border-color:var(--primary);color:#fff;}
   [data-card=services] .card-head{flex-wrap:wrap;gap:8px;align-items:center;}
   [data-card=services] .card-head .seg{margin-left:auto;}
   .svc-sub{margin:2px 0 10px;font-size:calc(13px * var(--fs));}
@@ -704,6 +704,15 @@
   body input:not([type=checkbox]):not([type=color]),body select,body textarea{border-radius:10px !important;}
   body .btn-primary,body .btn-secondary,#deleteMonthBtn,#resetAllBtn,#lockGo,.kpi,.tip,.theme-btn,.font-seg button,.add-chip-row button,#trendCompareToggle{border-radius:10px !important;}
   body .card,body .set-card{border-radius:16px !important;}
+  #bgReset{border-radius:10px !important;}
+  /* «Динамика», «Структура», «Доп. расходы» — та же шапка, что у остальных карточек */
+  [data-card=trend],[data-card=structure],[data-card=extra]{padding:8px 16px 14px 9px !important;}
+  [data-card=trend] .card-head,[data-card=structure] .card-head,[data-card=extra] > h2{min-height:28px;display:flex;align-items:center;gap:8px;margin:0 0 6px !important;}
+  [data-card=trend] .card-head h2,[data-card=structure] .card-head h2{display:flex;align-items:center;margin:0;}
+  #segTrend .seg-btn,#segDonut .seg-btn{padding:4px 10px;font-size:calc(13px * var(--fs));}
+  [data-card=trend] h2 .ibtn{margin-left:9px;}
+  #trendMetricBox .inline-row{align-items:center !important;} #trendMetric,#trendCompareToggle{height:calc(42px * var(--fs)) !important;min-height:0;}
+  #trendChartBox{margin:0 -6px 0 0;}
   /* овальными намеренно остаются: переключатели .seg, значки .icon-btn (✏, ⋯), ссылки, отметки месяца, метки категорий */
   body .field label,body .sg label,body .sheet label:not(.set-row):not(.btn-secondary):not(.hex){font-size:calc(13px * var(--fs)) !important;}
   body .hint,body .warnline,body .bar-list .bar-item .bl-delta,body .expense-row .date{font-size:calc(13px * var(--fs)) !important;}
@@ -814,15 +823,16 @@
         <div class="bar-list" id="svcMonthBars"></div>
       </div>
 
-      <div data-card="trend" class="card" style="padding-left:8px;padding-right:8px">
-        <div class="card-head" style="padding:0 6px;margin-bottom:8px">
-          <div><h2 style="margin:0;padding:0">Динамика <button type="button" class="ibtn" data-tip="Кнопка ⇄ — сравнить с другим периодом." aria-label="Справка">i</button></h2><div class="card-sub" id="trendSub"></div></div>
+      <div data-card="trend" class="card">
+        <div class="card-head">
+          <h2>Динамика <button type="button" class="ibtn" data-tip="Кнопка ⇄ — сравнить с другим периодом." aria-label="Справка">i</button></h2>
           <div class="seg" id="segTrend">
             <button class="seg-btn active" data-mode="year">Год</button>
             <button class="seg-btn" data-mode="range">Период</button>
           </div>
         </div>
-        <div style="padding:0 6px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px"><div class="seg" id="segTrendView">
+        <div class="card-sub svc-sub" id="trendSub"></div>
+        <div style="padding:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px"><div class="seg" id="segTrendView">
           <button class="seg-btn active" data-view="metric">Показатель</button>
           <button class="seg-btn" data-view="stack">Ресурсы</button>
           <button class="seg-btn" data-view="cons">Расход</button>
@@ -830,7 +840,7 @@
         <div class="trend-presets toggle-panel" id="trendPresets">
           <button type="button" data-p="3">3 мес</button><button type="button" data-p="6">6 мес</button><button type="button" data-p="12">12 мес</button><button type="button" data-p="all">Всё</button>
         </div>
-        <div style="padding:0 6px 10px" id="trendMetricBox">
+        <div style="padding:0 0 10px" id="trendMetricBox">
           <div class="inline-row" style="align-items:flex-end">
             <div class="field" style="margin-bottom:0;flex:1 1 140px;min-width:0">
               <select id="trendMetric" aria-label="Показатель"></select>
@@ -851,7 +861,7 @@
             </div>
           </div>
         </div>
-        <div class="legend" id="trendLegend" style="padding:0 6px 6px;display:none"></div>
+        <div class="legend" id="trendLegend" style="padding:0 0 6px;display:none"></div>
         <div class="trend-info" id="trendInfo"></div>
         <div class="yearchart" id="trendChartBox">
           <div class="yaxis" id="yAxis"></div>
@@ -867,13 +877,14 @@
 
       <div data-card="structure" class="card">
         <div class="card-head">
-          <div><h2 style="margin:0">Структура</h2><div class="card-sub" id="donutSub"></div></div>
+          <h2>Структура</h2>
           <div class="seg" id="segDonut">
             <button class="seg-btn active" data-mode="month">Месяц</button>
             <button class="seg-btn" data-mode="year">Год</button>
             <button class="seg-btn" data-mode="range">Период</button>
           </div>
         </div>
+        <div class="card-sub svc-sub" id="donutSub"></div>
         <div class="donut-wrap">
           <div class="donut" id="donutMonth"></div>
           <div class="legend" id="legendMonth"></div>
@@ -3393,7 +3404,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.4";
+var APP_VERSION = "4.5";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
