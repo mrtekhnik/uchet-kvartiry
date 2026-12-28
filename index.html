@@ -713,6 +713,20 @@
   [data-card=trend] h2 .ibtn{margin-left:9px;}
   #trendMetricBox .inline-row{align-items:center !important;} #trendMetric,#trendCompareToggle{height:calc(42px * var(--fs)) !important;min-height:0;}
   #trendChartBox{margin:0 -6px 0 0;}
+  /* тарифы и напоминания */
+  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  #tab-ref .row3 .field{margin-bottom:0;} #tab-ref .row3 .field label{font-size:calc(13px * var(--fs));margin-bottom:3px;white-space:nowrap;}
+  #tab-ref .row3 input,#tab-ref .rm-row input,#tab-ref #ownForm input,#tab-ref #ownForm select{width:100%;box-sizing:border-box;height:calc(42px * var(--fs));padding:0 12px;border:1px solid var(--input-line);background:var(--input-bg);color:var(--ink);font-size:calc(15px * var(--fs));}
+  #tab-ref .row3 input,#tab-ref .rm-row input{font-weight:700;} #tab-ref .row3 input::placeholder{font-weight:400;}
+  .rm-row{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;gap:10px;align-items:center;padding:4px 0;font-size:calc(15px * var(--fs));}
+  #tab-ref .rm-row input{text-align:center;padding:0;}
+  .rm-row.rm-h{padding:0;font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;}
+  .rm-sub{margin-top:10px;padding-top:10px;border-top:1px solid var(--pline);font-size:calc(14px * var(--fs));font-weight:700;color:var(--name-ink,var(--primary));}
+  .rm-own{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:calc(15px * var(--fs));}
+  .rm-own > span{flex:1;min-width:0;overflow-wrap:anywhere;} .rm-own small{display:block;font-size:calc(13px * var(--fs));color:var(--muted);} .rm-own .icon-btn{height:28px;}
+  #ownForm{margin-top:10px;} .rm-btns{display:flex;gap:8px;} .rm-btns button{flex:1;margin:0 !important;height:calc(42px * var(--fs));padding:0 8px !important;} #ownDelBtn{color:var(--danger);}
+  .reminder-card .rline{align-items:center;padding:3px 0;} .reminder-card .rline .rtxt{flex:1;min-width:0;} .reminder-card .rlate{color:var(--danger);font-weight:600;}
+  .rdone{flex:none;height:calc(28px * var(--fs));padding:0 12px;border:1px solid var(--rem-line);border-radius:10px;background:transparent;color:var(--accent-ink);font-size:calc(13px * var(--fs));font-weight:700;}
   /* овальными намеренно остаются: переключатели .seg, значки .icon-btn (✏, ⋯), ссылки, отметки месяца, метки категорий */
   body .field label,body .sg label,body .sheet label:not(.set-row):not(.btn-secondary):not(.hex){font-size:calc(13px * var(--fs)) !important;}
   body .hint,body .warnline,body .bar-list .bar-item .bl-delta,body .expense-row .date{font-size:calc(13px * var(--fs)) !important;}
@@ -932,7 +946,8 @@
               <div class="hint" id="hint_gas"></div></div>
             <div class="field"><label>Оплата, грн</label>
               <div class="inp-wrap"><input type="number" inputmode="decimal" id="f_gasPayment" placeholder="—"><button type="button" class="copy-mini" id="copy_pgas" title="Скопировать сумму" aria-label="Скопировать сумму" style="display:none">⧉</button></div>
-              <div class="hint hint-auto" id="autohint_gasPayment"></div></div>
+              <div class="hint hint-auto" id="autohint_gasPayment"></div>
+              <div class="hint exp-hint" id="exp_gas"></div></div>
           </div>
         </div>
 
@@ -947,7 +962,8 @@
               <span class="prev-badge" id="prevbadge_el" style="display:none"></span>
               <div class="hint" id="hint_el"></div></div>
             <div class="field"><label>Оплата, грн</label>
-              <div class="inp-wrap"><input type="number" inputmode="decimal" id="f_elPayment" placeholder="—"><button type="button" class="copy-mini" id="copy_pel" title="Скопировать сумму" aria-label="Скопировать сумму" style="display:none">⧉</button></div></div>
+              <div class="inp-wrap"><input type="number" inputmode="decimal" id="f_elPayment" placeholder="—"><button type="button" class="copy-mini" id="copy_pel" title="Скопировать сумму" aria-label="Скопировать сумму" style="display:none">⧉</button></div>
+              <div class="hint exp-hint" id="exp_el"></div></div>
           </div>
         </div>
 
@@ -962,7 +978,8 @@
               <span class="prev-badge" id="prevbadge_water" style="display:none"></span>
               <div class="hint" id="hint_water"></div></div>
             <div class="field"><label>Оплата, грн</label>
-              <div class="inp-wrap"><input type="number" inputmode="decimal" id="f_waterPayment" placeholder="—"><button type="button" class="copy-mini" id="copy_pwater" title="Скопировать сумму" aria-label="Скопировать сумму" style="display:none">⧉</button></div></div>
+              <div class="inp-wrap"><input type="number" inputmode="decimal" id="f_waterPayment" placeholder="—"><button type="button" class="copy-mini" id="copy_pwater" title="Скопировать сумму" aria-label="Скопировать сумму" style="display:none">⧉</button></div>
+              <div class="hint exp-hint" id="exp_water"></div></div>
           </div>
         </div>
 
@@ -1070,6 +1087,37 @@
         <button class="btn-secondary" id="addInfoFieldBtn" style="width:100%;text-align:center;margin-top:4px;display:none">+ Добавить поле</button>
         <button class="btn-secondary" id="infoEditBtn" style="width:100%;text-align:center;margin-top:8px">✓ Готово</button>
         <div class="hint" id="infoSaveStatus" style="min-height:14px;margin-top:8px"></div>
+      </div>
+
+      <div class="card" data-fold="trf">
+        <h2>Тарифы <button type="button" class="ibtn" data-tip="Цена за единицу, грн. Нужна только для подсказки «Ожидается» во «Вводе»: в итоги, графики и статистику не попадает. Изменился тариф — поменяйте число." aria-label="Справка">i</button></h2>
+        <div class="row3">
+          <div class="field"><label>Газ, м³</label><input type="number" inputmode="decimal" step="any" id="trf_gas" placeholder="—"></div>
+          <div class="field"><label>Свет, кВт·ч</label><input type="number" inputmode="decimal" step="any" id="trf_el" placeholder="—"></div>
+          <div class="field"><label>Вода, м³</label><input type="number" inputmode="decimal" step="any" id="trf_water" placeholder="—"></div>
+        </div>
+      </div>
+
+      <div class="card" data-fold="rem">
+        <h2>Напоминания <button type="button" class="ibtn" data-tip="Числа месяца: с какого напоминать и до какого сделать. Газ, свет и оплата — за прошлый месяц, вода — за текущий. Напоминания видны на Главной и приходят в Telegram-бот." aria-label="Справка">i</button></h2>
+        <div class="rm-grid">
+          <div class="rm-row rm-h"><span></span><span>с числа</span><span>до числа</span></div>
+          <div class="rm-row"><span>Газ, свет</span><input type="number" inputmode="numeric" min="1" max="31" id="rt_gasel0" aria-label="Газ, свет, с числа"><input type="number" inputmode="numeric" min="1" max="31" id="rt_gasel1" aria-label="Газ, свет, до числа"></div>
+          <div class="rm-row"><span>Вода</span><input type="number" inputmode="numeric" min="1" max="31" id="rt_water0" aria-label="Вода, с числа"><input type="number" inputmode="numeric" min="1" max="31" id="rt_water1" aria-label="Вода, до числа"></div>
+          <div class="rm-row"><span>Оплата</span><input type="number" inputmode="numeric" min="1" max="31" id="rt_pay0" aria-label="Оплата, с числа"><input type="number" inputmode="numeric" min="1" max="31" id="rt_pay1" aria-label="Оплата, до числа"></div>
+        </div>
+        <div class="rm-sub">Свои</div>
+        <div id="ownList"></div>
+        <div id="ownForm" style="display:none">
+          <div class="field"><label>Текст</label><input type="text" id="own_text" placeholder="Например, оплатить интернет"></div>
+          <div class="row2">
+            <div class="field"><label>Срок</label><input type="date" id="own_date"></div>
+            <div class="field"><label>Повтор</label><select id="own_repeat"><option value="once">Один раз</option><option value="month">Каждый месяц</option><option value="year">Каждый год</option></select></div>
+          </div>
+          <div class="field"><label>Напомнить</label><select id="own_before"><option value="0">В день срока</option><option value="1">За день</option><option value="3">За 3 дня</option><option value="7">За неделю</option><option value="30">За месяц</option></select></div>
+          <div class="rm-btns"><button type="button" class="btn-secondary" id="ownDelBtn">Удалить</button><button type="button" class="btn-secondary" id="ownCancelBtn">Отмена</button><button type="button" class="btn-primary" id="ownSaveBtn">Сохранить</button></div>
+        </div>
+        <button type="button" class="btn-secondary" id="ownAddBtn" style="width:100%;margin-top:10px">+ Напоминание</button>
       </div>
 
       <div class="card">
@@ -2228,27 +2276,12 @@ function renderReminders(){
   var curLabel = monthFullLabel(curKey);
   var lines = [];
 
-  // Газ и электро — показания и оплата вносятся с 1-го числа ЗА ПРОШЛЫЙ месяц
-  if(day>=1 && !mainReadingsFilled(mPrev)){
-    lines.push("Показания: газ, свет · "+shortMonth(prevLabel));
-  }
-  // Вода — показания вносятся с 17-го ЗА ТЕКУЩИЙ месяц
-  if(day>=17 && !waterReadingFilled(mCur)){
-    lines.push("Показания: вода · "+shortMonth(curLabel));
-  }
-  // Оплата — с 10-го числа, тоже ЗА ПРОШЛЫЙ месяц
-  if(day>=10 && !allPaymentsFilled(mPrev)){
-    lines.push("Оплата · "+shortMonth(prevLabel));
-  }
-
-  // месяцы, у которых внесена оплата, но нет отметки «оплачено» (только помеченные как «ждёт оплаты»)
-  monthKeys().slice(-3).reverse().forEach(function(k){
-    var mm = data.monthly[k];
-    if(k<curKey && mm.monthPaid===0 && monthTotal(mm)>0) lines.push("Ждёт оплаты · "+shortMonth(monthFullLabel(k))+": "+fmt(monthTotal(mm)));   // оплата и передача за месяц — в следующем месяце, текущий не напоминаем
+  var todayK = todayDateKey();
+  remPlan(today, false).forEach(function(x){ lines.push(x.text+remDueHtml(x.due, todayK)); });
+  ownReminders().forEach(function(o){
+    var d = ownNext(o, today);
+    if(d && dayShift(d, -o.before)<=todayK) lines.push(escHtml(o.text)+remDueHtml(d, todayK, true)+'<button type="button" class="rdone" data-own="'+o.id+'">Готово</button>');
   });
-  // показания внесены, но не отмечены как переданные — только последний такой месяц
-  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return k<curKey && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
-  if(sentK) lines.push("Передать показания · "+shortMonth(monthFullLabel(sentK)));
   // резервная копия: раз в 30 дней, если нет ни свежей копии, ни свежей синхронизации с GitHub
   try{
     var FS_KEY = "utilityTrackerFirstSeen_v1", DAY = 86400000, nowMs = Date.now();
@@ -2268,7 +2301,7 @@ function renderReminders(){
   }
   card.style.display = "block";
   document.getElementById("reminderList").innerHTML = lines.map(function(t){
-    return '<div class="rline"><span class="dot">⏰</span><span>'+t+'</span></div>';
+    return '<div class="rline"><span class="dot">'+(t.indexOf('class="rlate"')>=0 ? "⚠️" : "⏰")+'</span><span class="rtxt">'+t.split('<button')[0]+'</span>'+(t.indexOf('<button')>=0 ? '<button'+t.split('<button')[1] : '')+'</div>';
   }).join("");
   // две и больше строк — свёрнуты в одну: «N напоминания ▸»
   var sum = document.getElementById("reminderSum");
@@ -2458,6 +2491,8 @@ function updateInputHints(key){
     "Нет данных за прошлый месяц — расход не посчитать.";
 
   ["gas","el","water"].forEach(function(kind){
+    var ex = expectedPay(kind, key, parseFloat(document.getElementById(FORM_MAP[kind==="el" ? "elReading" : kind+"Reading"]).value));
+    document.getElementById("exp_"+kind).textContent = ex ? "Ожидается "+ex : "";
     var readingId = kind==="el" ? "elReading" : kind+"Reading";
     var unit = kind==="el" ? "кВт·ч" : "м³";
     var curRaw = document.getElementById(FORM_MAP[readingId]).value;
@@ -3028,6 +3063,8 @@ function autoGrow(el){
 }
 
 function isLinkRow(r){ return String(r.id).indexOf("lnk_")===0; }
+// Служебные строки: тарифы, сроки (lnk_set_…) и свои напоминания (lnk_rem_…). Лежат в data.info, чтобы синхронизироваться и попадать в копию.
+function isSvcRow(r){ return /^lnk_(set|rem)_/.test(String(r.id)); }
 function visInfo(){ return data.info.filter(function(r){ return !isLinkRow(r); }); }
 function moveInfoRow(id, dir){
   var vis = visInfo();
@@ -3258,9 +3295,9 @@ function linkParse(r){
   return {id:r.id, label:r.label||"", url:o.u||"", text:o.t||"", block:o.b||"el"};
 }
 function linkPack(l){ return JSON.stringify({u:l.url||"", t:l.text||"", b:l.block}); }
-function linkRows(){ return data.info.filter(function(r){ return isLinkRow(r) && r.id!=="lnk_none"; }).map(linkParse); }
+function linkRows(){ return data.info.filter(function(r){ return isLinkRow(r) && !isSvcRow(r) && r.id!=="lnk_none"; }).map(linkParse); }
 function seedLinks(){
-  if(data.info.some(isLinkRow)) return;     // «lnk_none» — метка «ссылки намеренно удалены»
+  if(data.info.some(function(r){ return isLinkRow(r) && !isSvcRow(r); })) return;     // «lnk_none» — метка «ссылки намеренно удалены»
   // тихо, без пометки «изменено» (mods=0): иначе два устройства, добавив одинаковые ссылки, спорили бы при синхронизации
   data.mods = data.mods||{};
   LINK_SEED.forEach(function(l){ data.info.push({id:l.id, label:l.label, value:linkPack(l)}); data.mods["i:"+l.id] = 0; });
@@ -3274,7 +3311,7 @@ function fixLinkCopies(){
   data.info.slice().forEach(function(r){
     if(isLinkRow(r) ? String(r.id).indexOf("lnk_c")!==0 : !isPack(r.value)) return;
     var c = linkParse(r), base = c.label.split(SUF).join("");
-    var main = data.info.find(function(x){ if(x===r || !isLinkRow(x) || x.id==="lnk_none") return false; var m = linkParse(x); return m.block===c.block && m.label===base; });
+    var main = data.info.find(function(x){ if(x===r || !isLinkRow(x) || isSvcRow(x) || x.id==="lnk_none") return false; var m = linkParse(x); return m.block===c.block && m.label===base; });
     var m = main && linkParse(main), empty = !c.url && !c.text;
     if(main && (empty || (m.url===c.url && m.text===c.text))){ data.info = data.info.filter(function(x){ return x!==r; }); changed = true; return; }   // то же самое — копия не нужна
     if(main && !m.url && !m.text){ main.value = r.value; data.info = data.info.filter(function(x){ return x!==r; }); changed = true; return; }        // основная пустая — заполняем её
@@ -3391,6 +3428,7 @@ function renderRefTab(){
   renderLinkFields();
   renderCategoryChips();
   renderInfoFields();
+  renderTariffCard(); renderRemCard();
   renderEventCategoryChips();
   renderEventCategorySelect();
   if(!editingEventId && !document.getElementById("ev_date").value){
@@ -3404,7 +3442,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.5";
+var APP_VERSION = "4.6";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3963,21 +4001,23 @@ document.getElementById("settingsSheetBg").addEventListener("click", function(e)
 function unfoldCard(card){
   card.classList.remove("folded");
   var i = card.getAttribute("data-fold-i");
-  if(i!=null){ delete prefs.fold[i]; savePrefs(); }
+  if(i!=null){ if(card.hasAttribute("data-fold")) prefs.fold[i] = false; else delete prefs.fold[i]; savePrefs(); }
 }
 function initFoldCards(){
-  document.querySelectorAll("#tab-ref > .card").forEach(function(card, i){
+  var foldN = 0;
+  document.querySelectorAll("#tab-ref > .card").forEach(function(card){
+    var fk = card.getAttribute("data-fold"), i = fk || foldN++;   // у карточек с data-fold своё имя, номера остальных прежние
     if(card.querySelector("#backupExportBtn")) return;       // резервная копия не сворачивается
     var head = card.querySelector(".form-title-row") || card.querySelector("h2");
     if(!head || head.parentNode!==card) return;
     card.classList.add("fold-card");
     card.setAttribute("data-fold-i", i);
     head.classList.add("fold-head");
-    if(prefs.fold[i]) card.classList.add("folded");
+    if(prefs.fold[i] || (fk && prefs.fold[i]===undefined)) card.classList.add("folded");   // новые карточки сначала свёрнуты
     head.addEventListener("click", function(e){
       if(e.target.closest("button")) return;
       var f = card.classList.toggle("folded");
-      if(f) prefs.fold[i] = true; else delete prefs.fold[i];
+      if(f) prefs.fold[i] = true; else if(fk) prefs.fold[i] = false; else delete prefs.fold[i];
       savePrefs();
     });
   });
@@ -3996,7 +4036,7 @@ function msWarn(){
     var cur = parseFloat(document.getElementById(MS_ID[t[1]]).value);
     var pv = prev ? prev[t[1]] : null;
     if(!isNaN(cur) && pv!=null && pv!==""){
-      el.textContent = cur<pv ? "⚠ Меньше, чем было: "+fmtNum(pv,"").trim() : "+"+fmtNum(cur-pv,t[2])+" · было "+fmtNum(pv,"").trim();
+      el.textContent = cur<pv ? "⚠ Меньше, чем было: "+fmtNum(pv,"").trim() : "+"+fmtNum(cur-pv,t[2])+" · было "+fmtNum(pv,"").trim()+(function(x){ return x ? " · ожидается "+x : ""; })(expectedPay(t[0], msKey, cur));
       el.style.color = cur<pv ? "var(--danger)" : "var(--muted)";
     } else {
       el.textContent = (pv!=null && pv!=="") ? "Было: "+fmtNum(pv,t[2]) : "";
@@ -4183,34 +4223,127 @@ function toastMsg(t){
 var REM_FILE = "reminders/uchet-kvartiry.json", REM_SIG_KEY = "utilityTrackerRemSig_v1", REM_STATE_KEY = "utilityTrackerRemState_v1";
 var REM_OPEN = "https://mrtekhnik.github.io/apps/?open=uchet-kvartiry";
 function remDate(y, m, d){ return y+"-"+pad2(m)+"-"+pad2(d); }
+// ---------- тарифы, сроки и свои напоминания ----------
+var REM_DEF = {gasel:[1,3], water:[17,23], pay:[10,15]};
+function svcGet(id){ var r = data.info.find(function(x){ return x.id===id; }); if(!r) return {}; try{ return JSON.parse(r.value||"{}") || {}; }catch(e){ return {}; } }
+function svcSet(id, label, o){ var r = data.info.find(function(x){ return x.id===id; }), v = JSON.stringify(o); if(r){ r.label = label; r.value = v; } else data.info.push({id:id, label:label, value:v}); save(); }
+function tariffs(){ return svcGet("lnk_set_tariff"); }
+// Ожидаемая сумма: только подсказка в формах ввода. Цена одна, нынешняя, поэтому старые месяцы не считаем.
+function expectedPay(kind, key, cur){
+  var p = +tariffs()[kind]||0, f = kind==="el" ? "elReading" : kind+"Reading", pr = data.monthly[prevMonthKey(key)], v = pr ? pr[f] : null;
+  if(!(p>0) || key<prevMonthKey(todayMonthKey()) || inConflict(key) || v==null || v==="" || isNaN(cur) || cur<v) return "";
+  return "≈ "+fmt((cur-v)*p);
+}
+function remTerms(){ var o = svcGet("lnk_set_rem"), t = {}; Object.keys(REM_DEF).forEach(function(k){ t[k] = Array.isArray(o[k]) && o[k][0]>0 && o[k][1]>=o[k][0] ? o[k] : REM_DEF[k]; }); return t; }
+function dayIn(key, d){ var y = +key.slice(0,4), m = +key.slice(5,7); return key+"-"+pad2(Math.min(d, new Date(y, m, 0).getDate())); }
+function nextMonthKey(key){ var y = +key.slice(0,4), m = +key.slice(5,7)+1; if(m>12){ m = 1; y++; } return y+"-"+pad2(m); }
+function dayShift(d, n){ var x = new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)+n); return remDate(x.getFullYear(), x.getMonth()+1, x.getDate()); }
+function shortDay(d){ return +d.slice(8,10)+" "+MONTH_NAMES[+d.slice(5,7)-1].toLowerCase()+(d.slice(0,4)<todayDateKey().slice(0,4) ? " "+d.slice(0,4) : ""); }
+function remDueHtml(d, todayK, exact){ return d<todayK ? ' <b class="rlate" title="Просрочено">— '+(exact ? "" : "до ")+shortDay(d)+'</b>' : " — "+(d===todayK ? "сегодня" : (exact ? "" : "до ")+shortDay(d)); }
+function escHtml(t){ return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+// Что сделать по коммуналке. ahead=false — только то, что пора сегодня (Главная); true — ещё и ближайшие сроки (файл для бота).
+function remPlan(now, ahead){
+  var T = remTerms(), cur = now.getFullYear()+"-"+pad2(now.getMonth()+1), prev = prevMonthKey(cur), today = cur+"-"+pad2(now.getDate()), out = [];
+  function put(code, key, t, inKey, text, bot){ var from = dayIn(inKey, t[0]), due = dayIn(inKey, t[1]); if(ahead || from<=today) out.push({code:code, key:key, from:from, due:due, text:text.replace("{м}", shortMonth(monthFullLabel(key))), bot:bot+monthFullLabel(key)}); }
+  var months = ahead ? [prev, cur] : [prev];
+  months.forEach(function(k){ if(!mainReadingsFilled(data.monthly[k])) put("read-gasel", k, T.gasel, nextMonthKey(k), "Показания: газ, свет · {м}", "Внести показания газа и света за "); });
+  if(!waterReadingFilled(data.monthly[cur])) put("read-water", cur, T.water, cur, "Показания: вода · {м}", "Внести показания воды за ");
+  var pay = monthKeys().filter(function(k){ return k<cur; }).slice(-3); if(pay.indexOf(prev)<0) pay.push(prev); if(ahead) pay.push(cur);
+  pay.forEach(function(k){
+    var m = data.monthly[k], wait = m && m.monthPaid===0 && monthTotal(m)>0;
+    if(m && m.monthPaid===1) return;
+    if(wait && k<cur) put("pay", k, T.pay, nextMonthKey(k), "Ждёт оплаты · {м}: "+fmt(monthTotal(m)), "Оплатить коммунальные услуги за ");
+    else if(k>=prev && (k===cur || !allPaymentsFilled(m))) put("pay", k, T.pay, nextMonthKey(k), "Оплата · {м}", "Оплатить коммунальные услуги за ");
+  });
+  // показания внесены, но не отмечены как переданные — последний такой месяц
+  var sent = monthKeys().slice(-3).reverse().filter(function(k){ return k<cur && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  if(sent) put("send", sent, T.gasel, nextMonthKey(sent), "Передать показания · {м}", "Передать показания за ");
+  return out;
+}
+// Свои напоминания: r — once / month / year, d — первая дата, before — за сколько дней, done — последний отмеченный срок
+function ownReminders(){
+  return data.info.filter(function(r){ return /^lnk_rem_/.test(r.id); }).map(function(r){ var o = svcGet(r.id); return {id:r.id, text:r.label||"", r:o.r||"once", d:o.d||"", before:+o.n||0, done:o.done||""}; })
+    .filter(function(o){ return /^\d{4}-\d\d-\d\d$/.test(o.d); }).sort(function(a,b){ return a.d<b.d ? -1 : a.d>b.d ? 1 : 0; });
+}
+// Ближайший неотмеченный срок. Пропущенные повторы не копятся: из прошедших остаётся только последний.
+function ownNext(o, now){
+  if(o.r==="once") return o.done ? "" : o.d;
+  var today = remDate(now.getFullYear(), now.getMonth()+1, now.getDate()), day = +o.d.slice(8,10), k = o.d.slice(0,7), pick = "", step = o.r==="year" ? 12 : 1;
+  for(var i=0;i<1300;i++){
+    var d = dayIn(k, day);
+    if(d>o.done){ if(d>today){ return pick || d; } pick = d; }
+    for(var j=0;j<step;j++) k = nextMonthKey(k);
+  }
+  return pick;
+}
+function ownRepeatText(o){ var day = +o.d.slice(8,10); return o.r==="month" ? "каждый месяц · "+day+"-го" : o.r==="year" ? "каждый год · "+day+" "+MONTH_NAMES[+o.d.slice(5,7)-1].toLowerCase() : (o.done ? "сделано · " : "один раз · ")+dateRu(o.d); }
+function ownSave(id, text, v){ svcSet(id, text, v); renderReminders(); renderRemCard(); }
+document.getElementById("reminderList").addEventListener("click", function(e){
+  var b = e.target.closest(".rdone"); if(!b) return;
+  var id = b.getAttribute("data-own"), o = ownReminders().find(function(x){ return x.id===id; }); if(!o) return;
+  var was = svcGet(id), v = Object.assign({}, was, {done:ownNext(o, new Date())});
+  ownSave(id, o.text, v);
+  showUndoToast("Отмечено: "+o.text, function(){ ownSave(id, o.text, was); });
+});
+var ownEdit = null;   // id правки, "new" — новое, null — форма закрыта
+function renderTariffCard(){ var t = tariffs(); ["gas","el","water"].forEach(function(k){ var e = document.getElementById("trf_"+k); if(document.activeElement!==e) e.value = t[k] || ""; }); }
+function renderRemCard(){
+  var T = remTerms();
+  Object.keys(T).forEach(function(k){ [0,1].forEach(function(i){ var e = document.getElementById("rt_"+k+i); if(document.activeElement!==e) e.value = T[k][i]; }); });
+  document.getElementById("ownList").innerHTML = ownReminders().map(function(o){
+    return '<div class="rm-own"><span>'+escHtml(o.text)+'<small>'+ownRepeatText(o)+'</small></span><button type="button" class="icon-btn" data-own="'+o.id+'" aria-label="Править" title="Править">✏️</button></div>';
+  }).join("");
+  document.getElementById("ownForm").style.display = ownEdit ? "block" : "none";
+  document.getElementById("ownAddBtn").style.display = ownEdit ? "none" : "block";
+}
+function openOwnForm(id){
+  var o = id==="new" ? {text:"", d:todayDateKey(), r:"month", before:0} : ownReminders().find(function(x){ return x.id===id; });
+  if(!o) return;
+  ownEdit = id;
+  document.getElementById("own_text").value = o.text; document.getElementById("own_date").value = o.d;
+  document.getElementById("own_repeat").value = o.r; document.getElementById("own_before").value = String(o.before);
+  document.getElementById("ownDelBtn").style.display = id==="new" ? "none" : "";
+  renderRemCard();
+}
+["gas","el","water"].forEach(function(k){
+  document.getElementById("trf_"+k).addEventListener("change", function(){
+    var t = Object.assign({}, tariffs()), v = parseFloat(this.value);
+    if(v>0) t[k] = v; else { delete t[k]; this.value = ""; }
+    svcSet("lnk_set_tariff", "Тарифы", t); updateInputHints(inputMonthEl.value);
+  });
+});
+Object.keys(REM_DEF).forEach(function(k){ [0,1].forEach(function(i){
+  document.getElementById("rt_"+k+i).addEventListener("change", function(){
+    var T = remTerms(), p = T[k].slice(), v = Math.min(31, Math.max(1, parseInt(this.value,10) || REM_DEF[k][i]));
+    p[i] = v; if(p[0]>p[1]) p[1-i] = v;
+    T[k] = p; this.blur(); svcSet("lnk_set_rem", "Сроки", T); renderRemCard(); renderReminders();
+  });
+}); });
+document.getElementById("ownList").addEventListener("click", function(e){ var b = e.target.closest("[data-own]"); if(b) openOwnForm(b.getAttribute("data-own")); });
+document.getElementById("ownAddBtn").addEventListener("click", function(){ openOwnForm("new"); });
+document.getElementById("ownCancelBtn").addEventListener("click", function(){ ownEdit = null; renderRemCard(); });
+document.getElementById("ownSaveBtn").addEventListener("click", function(){
+  var text = document.getElementById("own_text").value.trim(), d = document.getElementById("own_date").value, rep = document.getElementById("own_repeat").value;
+  if(!text){ document.getElementById("own_text").focus(); return; }
+  if(!d){ document.getElementById("own_date").focus(); return; }
+  var id = ownEdit==="new" ? "lnk_rem_"+newId("") : ownEdit, old = ownEdit==="new" ? {} : svcGet(id), v = {r:rep, d:d, n:+document.getElementById("own_before").value||0};
+  if(old.done && old.r===rep && old.d===d) v.done = old.done;   // сменили дату или повтор — отметка «готово» снимается
+  else if(rep!=="once") v.done = dayShift(todayDateKey(), -1);   // повторяющееся начинается с ближайшего срока, прошлые не считаем пропущенными
+  ownEdit = null; ownSave(id, text, v);
+});
+document.getElementById("ownDelBtn").addEventListener("click", function(){
+  var id = ownEdit, i = data.info.findIndex(function(x){ return x.id===id; }); if(i<0) return;
+  var row = data.info[i]; ownEdit = null;
+  data.info.splice(i,1); save(); renderReminders(); renderRemCard();
+  showUndoToast("Удалено: "+row.label, function(){ data.info.push(row); save(); renderReminders(); renderRemCard(); });
+});
 function buildReminderItems(now){
   now = now || new Date();
-  var y = now.getFullYear(), mo = now.getMonth()+1, day = now.getDate();
-  var curKey = todayMonthKey(), prevKey = prevMonthKey(curKey);
-  var mPrev = data.monthly[prevKey], mCur = data.monthly[curKey];
-  var due = remDate(y, mo, new Date(y, mo, 0).getDate());       // срок — конец текущего месяца; со сменой месяца придёт новое напоминание
-  var first = remDate(y, mo, 1), items = [], seen = {};
-  function add(code, key, text, from){
-    var id = "uchet-kvartiry:"+code+"-"+key+":"+due;
-    if(seen[id]) return; seen[id] = 1;
-    items.push({id:id, source:"uchet-kvartiry", title:"Учёт квартиры", text:text, due:due, remindFrom:from, open:REM_OPEN, kind:"task"});
-  }
-  // показания газа и электро — с 1-го числа, за прошлый месяц
-  if(!mainReadingsFilled(mPrev)) add("read-gasel", prevKey, "Внести показания газа и электро за "+monthFullLabel(prevKey), first);
-  // показания воды — с 17-го числа, за текущий месяц
-  if(day>=17 && !waterReadingFilled(mCur)) add("read-water", curKey, "Внести показания воды за "+monthFullLabel(curKey), remDate(y, mo, 17));
-  // оплата: за прошлый месяц с 10-го числа, если не всё внесено; и месяцы, помеченные «ждёт оплаты». «Оплачено» снимает напоминание
-  var last3 = monthKeys().slice(-3);
-  if(last3.indexOf(prevKey)<0) last3.push(prevKey);
-  last3.forEach(function(k){
-    var mm = data.monthly[k];
-    if(mm && mm.monthPaid===1) return;
-    if(mm && k<curKey && mm.monthPaid===0 && monthTotal(mm)>0) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), first);
-    else if(k===prevKey && !allPaymentsFilled(mm)) add("pay", k, "Оплатить коммунальные услуги за "+monthFullLabel(k), remDate(y, mo, 10));
-  });
-  // показания внесены, но не переданы — последний такой месяц из трёх последних
-  var sentK = monthKeys().slice(-3).reverse().filter(function(k){ return k<curKey && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
-  if(sentK) add("send", sentK, "Передать показания за "+monthFullLabel(sentK), first);
+  var items = [];
+  function add(id, text, due, from){ items.push({id:"uchet-kvartiry:"+id+":"+due, source:"uchet-kvartiry", title:"Учёт квартиры", text:text, due:due, remindFrom:from, open:REM_OPEN, kind:"task"}); }
+  // будущие сроки тоже в файле (бот молчит до remindFrom): напомнит, даже если приложение не открывали
+  remPlan(now, true).forEach(function(x){ add(x.code+"-"+x.key, x.bot, x.due, x.from); });
+  ownReminders().forEach(function(o){ var d = ownNext(o, now); if(d) add("own-"+o.id.replace("lnk_rem_",""), o.text, d, dayShift(d, -o.before)); });
   return items;
 }
 function remGeneratedStamp(now){
@@ -4364,6 +4497,8 @@ async function syncOnce(cfg){
     // Ссылка, которую на одной из сторон ни разу не правили (стандартная, время 0), уступает правленой — без копии.
     var isLnk = t==="i" && id.indexOf("i:lnk_")===0;
     if(isLnk && (!l.m || !r.m)){ if(l.m) pushL(); else pullR(); return; }
+    // Тарифы, сроки и свои напоминания: побеждает более новая правка, копии не нужны.
+    if(t==="i" && /^i:lnk_(set|rem)_/.test(id)){ if(l.m>=r.m) pushL(); else pullR(); return; }
     // изменено на обоих устройствах
     if(t==="m" || t==="x"){
       pending[id] = {type:"mod", id:id, remote:rd2, rm:r.m};   // сумма/показание: решает пользователь

@@ -5,7 +5,7 @@ await p.addInitScript(d=>{if(!localStorage.getItem('utilityTrackerData_v1'))loca
 await p.goto('http://localhost:8780/index.html');await p.waitForTimeout(600);
 await p.click('.tab-btn[data-tab="ref"]');await p.waitForTimeout(300);
 const hs=await p.$$eval('#tab-ref h2',e=>e.map(x=>x.firstChild.textContent.trim()));console.log('  порядок:',hs.join(' | '));
-ok(hs.indexOf('Квартира')+1===hs.indexOf('Категории расходов'),'«Категории доп. расходов» сразу после «Информации по квартире»');
+ok(hs.slice(hs.indexOf('Квартира')).slice(0,4).join()==='Квартира,Тарифы,Напоминания,Категории расходов','порядок: Квартира, Тарифы, Напоминания, Категории расходов');
 ok(hs.indexOf('Категории расходов')<hs.indexOf('Категории событий'),'категории расходов выше категорий событий');
 ok(await p.$$eval('#categoryChips .chip, #categoryChips > *',e=>e.length)>0,'чипы категорий на месте');
 await p.fill('#newCategoryInput','Тест-кат');await p.click('#addCategoryBtn');await p.waitForTimeout(200);

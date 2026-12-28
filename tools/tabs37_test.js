@@ -24,7 +24,7 @@ ok(/^\d\d\.\d\d\.\d{4}/.test(await p.textContent('#extraList .date')),'дата 
 const n0=await p.$$eval('#extraList .expense-row',e=>e.length);await p.fill('#ex_date','2026-11-05');await p.fill('#ex_amount','10');await p.fill('#ex_note','тест37');await p.click('#addExpenseBtn');await p.waitForTimeout(250);
 ok(await p.$$eval('#extraList .expense-row',e=>e.length)===n0+1&&(await p.textContent('#extraList')).includes('05.11.2026 · тест37'),'расход добавляется');
 console.log('== справочники');await tab(p,'ref');
-const heads=await p.$$('#tab-ref .fold-head');for(const h of heads)await h.click({position:{x:15,y:12}});await p.waitForTimeout(150);
+const heads=await p.$$('#tab-ref .fold-head');for(const h of heads)if(await h.evaluate(e=>!e.closest('.fold-card').classList.contains('folded')))await h.click({position:{x:15,y:12}});await p.waitForTimeout(150);
 const sym=await p.$$eval('#tab-ref .fold-card.folded',c=>c.map(x=>{const r=x.getBoundingClientRect(),h=x.querySelector('.fold-head').getBoundingClientRect();return Math.abs((h.top-r.top)-(r.bottom-h.bottom));}));
 ok(sym.length===heads.length&&Math.max(...sym)<=.6,'свёрнутые плашки симметричны: '+sym.map(x=>x.toFixed(1)));
 const ic=()=>p.$eval('#tab-ref .fold-head',e=>{const s=getComputedStyle(e,'::before');return s.width+' '+s.backgroundColor;});const c1=await ic();await heads[0].click({position:{x:15,y:12}});const c2=await ic();ok(c1.startsWith('28px')&&c1!==c2&&c2.endsWith(dark),'значок раскрытия 28 px, открыто — тёмный');

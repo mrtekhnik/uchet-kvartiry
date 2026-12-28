@@ -153,6 +153,14 @@ async function monthTotals(p,key){ return p.evaluate(k=>{const d=JSON.parse(loca
   const m0=await mk(B); const c1=await mark(A,'#monthSentBtn'), c2=await mark(A,'#monthPaidBtn'); const mA=await mk(A);
   await sync(A); await sync(B); ok(c1&&c2&&mA!==m0&&(await mk(B))===mA,'отметки дошли до B ('+m0+' → '+mA+')');
   await mark(B,'#monthPaidBtn'); const mB=await mk(B); await sync(B); await sync(A); ok(mB!==mA&&(await mk(A))===mB,'снятая отметка дошла до A ('+mB+')');
+  console.log('12б. Тарифы, сроки и свои напоминания');
+  const val=async(p,sel,v)=>{await p.click('[data-tab=ref]');await p.evaluate(()=>document.querySelectorAll('#tab-ref [data-fold].folded .fold-head').forEach(h=>h.click()));await p.fill(sel,v);await p.dispatchEvent(sel,'change');await p.waitForTimeout(120);};
+  await val(A,'#trf_gas','7.96'); await val(A,'#rt_pay0','12'); await A.click('#ownAddBtn'); await A.fill('#own_text','Тестовое'); await A.click('#ownSaveBtn'); await A.waitForTimeout(120);
+  await sync(A); await sync(B); await B.click('[data-tab=ref]');
+  ok(await B.inputValue('#trf_gas')==='7.96'&&await B.inputValue('#rt_pay0')==='12'&&(await B.textContent('#ownList')).includes('Тестовое'),'дошли до B');
+  await val(A,'#trf_gas','8'); await sleep(40); await val(B,'#trf_gas','9'); await sync(A); await sync(B); await sync(A); await A.click('[data-tab=ref]');
+  ok(await A.inputValue('#trf_gas')==='9'&&!(await D(A)).info.some(r=>/lnk_c/.test(r.id)&&/Тарифы/.test(r.label)),'правка на обоих: побеждает новая, без копий');
+  ok(!/Тарифы/.test(await A.textContent('#linkFields')),'в «Ссылках» служебных строк нет');
   console.log('13. Данные на устройствах совпадают целиком');
   const norm=d=>{const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const by=a=>a.slice().sort((x,y)=>x.id<y.id?-1:1);const m={};Object.keys(d.monthly).forEach(k=>{const v={};Object.keys(d.monthly[k]).forEach(f=>{if(d.monthly[k][f]!=null&&d.monthly[k][f]!=='')v[f]=d.monthly[k][f];});m[k]=v;});return srt({m,x:by(d.extra),c:d.categories.slice().sort(),e:d.eventCategories.slice().sort(),i:d.info.filter(r=>r.id.indexOf('lnk_')),l:by(d.info.filter(r=>!r.id.indexOf('lnk_'))),v:by(d.events)});};
   const same=async(p,q)=>{const a=norm(await D(p)),b=norm(await D(q));return Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));};
