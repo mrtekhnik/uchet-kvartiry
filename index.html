@@ -693,6 +693,12 @@
   #tab-ref .info-view-row,#tab-ref .event-row{padding:10px 0;border-bottom-color:var(--pline);}
   #tab-ref .info-view-row .ivl,#tab-ref .event-row .top > span:first-child{color:var(--name-ink,var(--primary));font-weight:700;font-size:calc(14px * var(--fs));}
   #tab-ref .info-view-row .ivl{margin-bottom:3px;}
+  /* журнал синхронизации */
+  .sl-e{padding:10px 0;border-bottom:1px solid var(--pline);} .sl-e:last-child{border-bottom:0;}
+  .sl-t{font-size:calc(13px * var(--fs));color:var(--muted);}
+  .sl-n{font-size:calc(14px * var(--fs));font-weight:700;color:var(--name-ink,var(--primary));margin-top:6px;overflow-wrap:anywhere;}
+  .sl-n.del{color:var(--danger);}
+  .sl-d{font-size:calc(15px * var(--fs));color:var(--ink);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;}
   #tab-ref .event-row .top{align-items:center;gap:8px;}
   #tab-ref .event-row .desc{color:var(--ink);font-size:calc(15px * var(--fs));margin-top:3px;}
   /* активный выбор в настройках — тёмный, как переключатели */
@@ -1269,6 +1275,12 @@
       <select class="set-inp" id="syDelay"><option value="0">Сразу</option><option value="3600000">Через 1 ч</option><option value="10800000">Через 3 ч</option><option value="86400000">Через сутки</option></select>
       <div class="row2"><button class="btn-primary" id="sySave" style="padding:10px">Сохранить и проверить</button><button class="btn-secondary" id="syOff" style="text-align:center">Отключить</button></div>
       <div class="hint" id="sySt" style="margin-top:6px"></div>
+      <div class="set-sec" id="slSec" data-tip="Что пришло на это устройство с других при синхронизации: новое, изменённое и удалённое. Отправленное отсюда не пишется. Журнал хранится только здесь, в копию и на GitHub не попадает. Старые записи стираются сами.">Журнал</div>
+      <div id="slList"></div>
+      <button class="btn-secondary" id="slMore" style="width:100%;text-align:center;margin-top:8px"></button>
+      <div class="hint" style="margin-top:12px">Хранить</div>
+      <div class="font-seg con-seg" id="slKeep"><button type="button" data-d="30">Месяц</button><button type="button" data-d="90">3 месяца</button><button type="button" data-d="365">Год</button></div>
+      <button class="btn-secondary" id="slClear" style="width:100%;text-align:center;margin-top:8px">Очистить</button>
       <div class="set-sec" data-tip="Для просмотра в Excel или Google Таблицах. Загрузить обратно нельзя — для этого есть резервная копия.">Экспорт в CSV</div>
         <button class="btn-secondary" id="exportMonthlyCsvBtn" style="width:100%;text-align:center;margin-bottom:8px">Показания и оплаты (.csv)</button>
         <button class="btn-secondary" id="exportExtraCsvBtn" style="width:100%;text-align:center">Доп. расходы (.csv)</button>
@@ -3447,7 +3459,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.7";
+var APP_VERSION = "4.8";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3700,6 +3712,7 @@ document.getElementById("resetAllBtn").addEventListener("click", function(){
   if(!confirm("Точно удалить всё? Подтвердите ещё раз.")) return;
   data = buildDefaultData();
   save();
+  slogSave([]); renderSyncLog();
   initMainSelectors(); initTrendSelectors();
   renderMain();
   renderInputTab();
@@ -4207,6 +4220,70 @@ function mergeList(names, prefix, Rl, nd, used){
   return {names:out, items:alItems, tomb:tomb};
 }
 
+// ---------- журнал синхронизации: что пришло на это устройство ----------
+// Только на этом устройстве, отдельно от данных: в копию, на GitHub и к боту не попадает. Запись: {t, a:[[название, подробности, 1 — удалено]]}
+var SLOG_KEY = "utilityTrackerSyncLog_v1", SLOG_MAX = 200, SLOG_SHOW = 5, slogAll = false;
+function slogDays(){ return [30,90,365].indexOf(+prefs.slogDays)>=0 ? +prefs.slogDays : 90; }
+function slogLoad(){
+  var l = []; try{ l = JSON.parse(localStorage.getItem(SLOG_KEY)||"[]"); }catch(e){}
+  if(!Array.isArray(l)) l = [];
+  var from = Date.now()-slogDays()*86400000;
+  return l.filter(function(x){ return x && x.t>=from && Array.isArray(x.a); }).slice(0, SLOG_MAX);
+}
+function slogSave(l){ try{ if(l.length) localStorage.setItem(SLOG_KEY, JSON.stringify(l)); else localStorage.removeItem(SLOG_KEY); }catch(e){} }
+var SLOG_M = [["gasReading","Газ","м³"],["elReading","Свет","кВт·ч"],["waterReading","Вода","м³"],["gasPayment","Газ","грн"],["deliveryPayment","Доставка газа","грн"],["elPayment","Свет","грн"],["waterPayment","Вода","грн"],["rent","Квартплата","грн"]];
+// Одна пришедшая запись словами: [название, подробности]. was — что было на устройстве (может не быть)
+function slogItem(id, was, d){
+  var t = id.charAt(0), key = id.slice(2), out = [];
+  var ch = function(name, a, b, f){ if(b!==a) out.push((name ? name+": " : "")+(was && a!=="" ? f(a)+" → "+(b==="" ? "пусто" : f(b)) : f(b))); };
+  var same = function(x){ return String(x); };
+  if(t==="m"){
+    SLOG_M.forEach(function(f){ ch(f[1], was ? was[f[0]] : "", d[f[0]], function(v){ return v==="" ? "пусто" : (+v).toLocaleString("ru-RU"); }); if(d[f[0]]!==(was ? was[f[0]] : "")) out[out.length-1] += " "+f[2]; });
+    [["monthSent","показания переданы","показания не переданы"],["monthPaid","оплачено","ждёт оплаты"]].forEach(function(f){ if(d[f[0]]!==(was ? was[f[0]] : "") && (d[f[0]]===1 || (was && was[f[0]]===1))) out.push("Отметка: "+(d[f[0]]===1 ? f[1] : f[2])); });
+    return [MONTH_FULL[monthNum(key)-1]+" "+yearOf(key), out.join("\n")];
+  }
+  if(t==="x"){
+    if(!was) return ["Доп. расход · "+d.category, dateRu(d.date)+" · "+fmt(d.amount)+(d.note ? " · "+d.note.replace(/\s+/g," ") : "")];
+    ch("Дата", was.date, d.date, dateRu); ch("Категория", was.category, d.category, same); ch("Сумма", was.amount, d.amount, fmt); ch("Примечание", was.note, d.note, same);
+    return ["Доп. расход · "+d.category, out.join("\n")];
+  }
+  if(t==="v") return ["Событие · "+(d.type||d.category), dateRu(d.date)+(d.description ? " · "+d.description : "")+(d.note ? " · "+d.note : "")];
+  var o = {}; if(key.indexOf("lnk_")===0){ try{ o = JSON.parse(d.value||"{}") || {}; }catch(e){} }
+  if(key==="lnk_none") return null;
+  if(key==="lnk_set_tariff") return ["Тарифы", [["gas","Газ"],["el","Свет"],["water","Вода"]].filter(function(k){ return o[k[0]]; }).map(function(k){ return k[1]+": "+(+o[k[0]]).toLocaleString("ru-RU",{maximumFractionDigits:5})+" грн"; }).join("\n")];
+  if(key==="lnk_set_rem") return ["Сроки", [["gasel","Газ и свет"],["water","Вода"],["pay","Оплата"]].filter(function(k){ return Array.isArray(o[k[0]]); }).map(function(k){ return k[1]+": "+o[k[0]][0]+"–"+o[k[0]][1]; }).join("\n")];
+  if(/^lnk_rem_/.test(key)){ var wo = {}; try{ wo = JSON.parse(was ? was.value : "{}") || {}; }catch(e){} return ["Напоминание", d.label+(o.done && was && o.done!==wo.done ? " · сделано" : o.d ? " · "+dateRu(o.d) : "")]; }
+  if(key.indexOf("lnk_")===0) return ["Ссылка · "+(d.label||"без названия"), o.u || o.t || ""];
+  if(was && was.label===d.label && was.value===d.value) return ["Квартира", "Порядок строк"];
+  return ["Квартира · "+(d.label||"без названия"), was && was.value && was.value!==d.value ? was.value+" → "+(d.value||"пусто") : was && was.label!==d.label ? "Было название: "+was.label : d.value || "пусто"];
+}
+// inc — события одной синхронизации: [id, было, стало]; стало пустое — удалено
+function slogAdd(inc, notes){
+  var a = [], seen = {};
+  var put = function(x, del){ if(!x) return; var k = x.join("|")+(del||""); if(!seen[k]){ seen[k] = 1; a.push(del ? [x[0], x[1], 1] : [x[0], x[1]]); } };
+  inc.sort(function(p,q){ var o = "mxvi"; return o.indexOf(p[0].charAt(0))-o.indexOf(q[0].charAt(0)) || (p[0]<q[0] ? 1 : -1); });
+  if(inc.length>30){   // первое подключение: сотня строк ни к чему, хватит итогов
+    [["m","Месяцы"],["x","Доп. расходы"],["v","События"],["i","Справочники"]].forEach(function(g){ var l = inc.filter(function(z){ return z[0].charAt(0)===g[0]; }), del = l.filter(function(z){ return !z[2]; }).length; if(l.length-del) put([g[1], "Получено: "+(l.length-del)]); if(del) put([g[1], "Записей: "+del], 1); });
+  } else inc.forEach(function(z){ if(z[2]) put(slogItem(z[0], z[1], z[2])); else { var x = slogItem(z[0], null, z[1]); if(x) put(z[0].charAt(0)==="m" ? [x[0], ""] : x, 1); } });
+  (notes||[]).forEach(function(n){ put(n); });
+  if(!a.length) return;
+  var l = slogLoad(); l.unshift({t:Date.now(), a:a}); slogSave(l.slice(0, SLOG_MAX));
+}
+function renderSyncLog(){
+  var l = slogLoad(), show = slogAll ? l : l.slice(0, SLOG_SHOW), more = document.getElementById("slMore");
+  document.getElementById("slList").innerHTML = show.length ? show.map(function(e){
+    return '<div class="sl-e"><div class="sl-t">'+fmtDateTime(new Date(e.t).toISOString())+'</div>'+e.a.map(function(x){
+      return '<div class="sl-n'+(x[2] ? " del" : "")+'">'+(x[2] ? "Удалено: " : "")+escH(x[0])+'</div>'+(x[1] ? '<div class="sl-d">'+escH(x[1])+'</div>' : ""); }).join("")+'</div>';
+  }).join("") : '<div class="hint">Пока ничего не приходило</div>';
+  more.style.display = l.length>SLOG_SHOW ? "" : "none"; more.textContent = slogAll ? "Свернуть" : "Показать все: "+l.length;
+  document.getElementById("slClear").style.display = l.length ? "" : "none";
+  document.querySelectorAll("#slKeep button").forEach(function(b){ b.classList.toggle("active", +b.getAttribute("data-d")===slogDays()); });
+}
+document.getElementById("slMore").addEventListener("click", function(){ slogAll = !slogAll; renderSyncLog(); });
+document.getElementById("slKeep").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; prefs.slogDays = +b.getAttribute("data-d"); savePrefs(); renderSyncLog(); });
+document.getElementById("slClear").addEventListener("click", function(){ if(!confirm("Очистить журнал? Сами данные останутся.")) return; slogSave([]); slogAll = false; renderSyncLog(); });
+slogSave(slogLoad());   // просроченное стираем при запуске
+
 var syncing = false;
 function busy(on, txt){
   document.getElementById("busyBg").classList.toggle("show", !!on);
@@ -4454,7 +4531,7 @@ async function syncOnce(cfg){
   var nd = JSON.parse(JSON.stringify(data)); nd.mods = nd.mods||{}; nd.tomb = nd.tomb||{};
   var L = localItems(data), known = Object.assign({}, syncState.known), purgedL = Object.assign({}, syncState.purged);
   var pending = JSON.parse(JSON.stringify(syncState.pending)), dupOk = Object.assign({}, syncState.dupOk);
-  var up=0, down=0, del=0, conf=0;
+  var up=0, down=0, del=0, conf=0, inc=[], notes=[], catsWas=catsOf(data);
   var prog = function(){ busy(true, "Синхронизация… "+(up+down)); };
 
   Object.keys(R.items).forEach(function(id){ if(isBlankTpl(id, R.items[id].d, R.items[id].m)) delete R.items[id]; });   // попали в файл от версий до 4.7
@@ -4481,14 +4558,14 @@ async function syncOnce(cfg){
       R.purged[id] = Math.max(R.purged[id]||0, purgedL[id]); delete known[id]; return;
     }
     var pushL = function(){ R.items[id] = {t:t, m:l.m, d:l.d}; delete R.purged[id]; known[id] = l.m; up++; prog(); };
-    var pullR = function(){ applyItem(nd, id, r.d, r.m); known[id] = r.m; down++; prog(); };
+    var pullR = function(){ applyItem(nd, id, r.d, r.m); known[id] = r.m; down++; inc.push([id, l && l.d, normD(t, r.d)]); prog(); };
     if(l && isBlankTpl(id, l.d, l.m)){
       if(r) pullR(); else { delete known[id]; if(R.purged[id]) removeItem(nd, id); }
       return;
     }
     if(!r){
       if(!l) return;
-      if(R.purged[id] && b!==undefined && l.m===b){ removeItem(nd, id); del++; delete known[id]; }
+      if(R.purged[id] && b!==undefined && l.m===b){ removeItem(nd, id); del++; delete known[id]; inc.push([id, l.d, null]); }
       else pushL();
       return;
     }
@@ -4514,6 +4591,7 @@ async function syncOnce(cfg){
     if(t==="m" || t==="x"){
       pending[id] = {type:"mod", id:id, remote:rd2, rm:r.m};   // сумма/показание: решает пользователь
       known[id] = r.m;
+      notes.push([slogItem(id, null, rd2)[0], "Изменено на двух устройствах — нужен выбор"]);
     } else {
       // события и информация: основной остаётся более новая версия, другая — копией
       var cid = t+":"+(isLnk ? "lnk_c" : "")+newId(t==="v"?"ev":"i"), now = Date.now();
@@ -4529,6 +4607,7 @@ async function syncOnce(cfg){
         pullR();
       }
       conf++;
+      notes.push([slogItem(id, null, rd2)[0], "Изменено на двух устройствах — есть «другая версия»"]);
     }
   });
 
@@ -4577,6 +4656,13 @@ async function syncOnce(cfg){
   syncState = {known:known, purged:{}, pending:pending, dupOk:dupOk, lastSync:Date.now(), dirtySince:0};
   saveSyncState();
   updateSyncDot();
+  try{
+    [["categories","Категории расходов"],["eventCategories","Категории событий"]].forEach(function(p){
+      var was = catsWas[p[0]], now = data[p[0]]||[], add = now.filter(function(n){ return was.indexOf(n)<0; }), rem = was.filter(function(n){ return now.indexOf(n)<0; });
+      if(add.length) notes.push([p[1], "Добавлено: "+add.join(", ")]); if(rem.length) notes.push([p[1], "Удалено: "+rem.join(", ")]);
+    });
+    slogAdd(inc, notes);
+  }catch(e){}   // журнал не должен мешать синхронизации
   return {up:up, down:down, del:del, conf:conf, lists:listsChanged};
 }
 
@@ -4694,6 +4780,7 @@ document.getElementById("syDelay").addEventListener("change", function(){
 // ----- настройки подключения -----
 function renderSyncSettings(){
   var cfg = syncCfg();
+  renderSyncLog();
   document.getElementById("syDelay").value = String(syncDelayMs());
   document.getElementById("syRepo").value = cfg ? cfg.repo : "";
   document.getElementById("syTok").value = "";
