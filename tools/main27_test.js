@@ -18,7 +18,7 @@ ok(await p.$eval('#mainBackToPrevBtn',e=>e.textContent.trim())==='Прошлый
 await p.click('#mainBackToTodayBtn');await p.waitForTimeout(300);
 ok(await p.$eval('#mainBackToTodayBtn',e=>e.classList.contains('is-cur')),'на текущем месяце «Текущий» отмечена');
 await p.click('#mainBackToPrevBtn');await p.waitForTimeout(300);
-ok(await p.$eval('#mainMonth',e=>e.value)===await p.evaluate(()=>{const d=new Date();d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}),'«Прошлый» переключает на прошлый месяц');
+ok(await p.$eval('#mainMonth',e=>e.value)===await p.evaluate(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}),'«Прошлый» переключает на прошлый месяц');
 ok(await p.$eval('#mainBackToPrevBtn',e=>e.classList.contains('is-cur'))&&await vis('#mainBackToPrevBtn'),'«Прошлый» отмечена и остаётся видимой');
 await p.click('#mainBackToTodayBtn');await p.waitForTimeout(300);
 await p.evaluate(()=>{const m=document.getElementById('mainMonth');m.value='2026-10';m.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(400);

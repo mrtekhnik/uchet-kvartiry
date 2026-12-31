@@ -18,7 +18,7 @@ await sync(phone);let t=await sync(pc);console.log('   ПК:',t);let r=await inf
 ok(dupes(r).length===0,'на ПК нет строк с одинаковым названием: '+dupes(r).join(','));
 ok(r.filter(x=>x.value).length===3,'настоящие строки на месте');
 ok(!r.some(x=>x.id==='i1'||x.id==='i2'||x.id==='i12'),'пустые двойники «Адрес», «Лицевой счёт — газ», «Телефон аварийной службы» убраны');
-ok(r.some(x=>x.id==='i3'),'пустая строка без пары осталась');
+ok(!r.some(x=>x.id==='i3'),'пустая заготовка без пары тоже убрана (с 4.7)');
 t=await sync(phone);console.log('   телефон:',t);r=await info(phone);
 ok(dupes(r).length===0,'на телефоне дублей нет');
 ok(!r.some(x=>x.id==='i1'||x.id==='i2'||x.id==='i12'),'двойники на телефон не вернулись');

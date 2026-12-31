@@ -1463,12 +1463,17 @@ function initTrack(){
   });
   persist(data);
 }
+// Нетронутая заготовка справочника чистого приложения (i1…i13: стандартное название, пусто, ни разу не правили).
+// Данных в ней нет: в общий файл не отправляем, оттуда не получаем, любой настоящей строке она уступает.
+var TPL_INFO = {}; buildDefaultData().info.forEach(function(r){ TPL_INFO["i:"+r.id] = r.label; });
+function isBlankTpl(id, d, m){ return !!d && !m && id in TPL_INFO && d.label===TPL_INFO[id] && !String(d.value||"").trim(); }
+function snapD(x){ return typeof x==="string" ? JSON.parse(x) : x; }
 function trackChanges(){
   var d = data; d.mods = d.mods||{}; d.tomb = d.tomb||{};
   var cur = snapStrings(d), now = Date.now(), changedState = false, anyChange = false;
   Object.keys(cur).forEach(function(id){
     if(prevSnap[id]!==cur[id]) anyChange = true;
-    if(prevSnap[id]!==cur[id] || d.mods[id]==null) d.mods[id] = now;
+    if(prevSnap[id]!==cur[id] || d.mods[id]==null) d.mods[id] = (isBlankTpl(id, snapD(cur[id]), 0) && (!(id in prevSnap) || isBlankTpl(id, snapD(prevSnap[id]), 0))) ? 0 : now;   // сдвиг или восстановление пустой заготовки — не правка
     if(!(id in prevSnap) && syncState.purged[id]!==undefined){ delete syncState.purged[id]; changedState = true; } // запись вернули («Отменить»)
   });
   Object.keys(prevSnap).forEach(function(id){
@@ -3442,7 +3447,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.6";
+var APP_VERSION = "4.7";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4452,6 +4457,8 @@ async function syncOnce(cfg){
   var up=0, down=0, del=0, conf=0;
   var prog = function(){ busy(true, "Синхронизация… "+(up+down)); };
 
+  Object.keys(R.items).forEach(function(id){ if(isBlankTpl(id, R.items[id].d, R.items[id].m)) delete R.items[id]; });   // попали в файл от версий до 4.7
+
   var skip = {};
   Object.keys(pending).forEach(function(k){ skip[k] = 1; if(pending[k].localId) skip[pending[k].localId] = 1; });
 
@@ -4475,6 +4482,10 @@ async function syncOnce(cfg){
     }
     var pushL = function(){ R.items[id] = {t:t, m:l.m, d:l.d}; delete R.purged[id]; known[id] = l.m; up++; prog(); };
     var pullR = function(){ applyItem(nd, id, r.d, r.m); known[id] = r.m; down++; prog(); };
+    if(l && isBlankTpl(id, l.d, l.m)){
+      if(r) pullR(); else { delete known[id]; if(R.purged[id]) removeItem(nd, id); }
+      return;
+    }
     if(!r){
       if(!l) return;
       if(R.purged[id] && b!==undefined && l.m===b){ removeItem(nd, id); del++; delete known[id]; }
@@ -4521,21 +4532,16 @@ async function syncOnce(cfg){
     }
   });
 
-  // Пустые стандартные строки справочника (i1…i13), у которых есть такая же по названию строка со значением, — лишние
-  // дубли: чистая установка получила чужие настоящие строки и осталась со своими пустыми. Убираем у себя и в общем файле.
-  // Строки, которые правили (время изменения не нулевое), и строки без пары по названию не трогаем.
-  (function(){
-    var norm = function(x){ return String(x||"").trim().toLowerCase(); }, real = {};
-    (nd.info||[]).forEach(function(r){ if(String(r.value||"").trim()) real[norm(r.label)] = 1; });
-    (nd.info||[]).slice().forEach(function(r){
+  // Справочник уже свой (есть заполненные строки не из заготовок) — нетронутые заготовки в нём лишние: убираем молча,
+  // без счёта в сообщении. Строки, которые правили, не трогаем.
+  if((nd.info||[]).some(function(r){ return String(r.id).indexOf("lnk_")!==0 && !(("i:"+r.id) in TPL_INFO) && String(r.value||"").trim(); })){
+    nd.info.slice().forEach(function(r){
       var iid = "i:"+r.id;
-      if(!/^i([1-9]|1[0-3])$/.test(String(r.id))) return;
-      if(String(r.value||"").trim() || (nd.mods[iid]||0)!==0 || !real[norm(r.label)]) return;
-      removeItem(nd, iid);
-      if(R.items[iid]) delete R.items[iid];
-      R.purged[iid] = Date.now(); delete known[iid]; del++;
+      if(!isBlankTpl(iid, r, nd.mods[iid])) return;
+      removeItem(nd, iid); delete known[iid];
+      if(!R.purged[iid]) R.purged[iid] = Date.now();
     });
-  })();
+  }
 
   // порядок строк «Информация по квартире»
   if(nd._infoOrder){
