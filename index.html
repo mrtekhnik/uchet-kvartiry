@@ -1679,9 +1679,10 @@ function initMainSelectors(){
   monthKeys().forEach(function(k){ years[yearOf(k)] = true; });
   var curYear = new Date().getFullYear();
   years[String(curYear)] = true;
+  if(mainMonthEl.value) years[yearOf(mainMonthEl.value)] = true;
   var yearList = Object.keys(years).sort();
   mainYearEl.innerHTML = yearList.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join("");
-  mainYearEl.value = String(curYear);
+  mainYearEl.value = mainMonthEl.value ? yearOf(mainMonthEl.value) : String(curYear);
 
   if(!document.getElementById("mainRangeEnd").value){
     document.getElementById("mainRangeEnd").value = todayMonthKey();
@@ -1697,26 +1698,29 @@ function refreshYearOptions(){
   var years = {};
   monthKeys().forEach(function(k){ years[yearOf(k)] = true; });
   years[String(new Date().getFullYear())] = true;
+  if(mainMonthEl.value) years[yearOf(mainMonthEl.value)] = true;
   var current = mainYearEl.value;
   var yearList = Object.keys(years).sort();
   mainYearEl.innerHTML = yearList.map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join("");
   mainYearEl.value = yearList.indexOf(current)>-1 ? current : yearList[yearList.length-1];
 }
 
+// Выбрали месяц — год рядом тот же. Год можно потом сменить отдельно: месяц при этом не трогаем.
+function yearFollowsMonth(){ if(mainMonthEl.value){ refreshYearOptions(); mainYearEl.value = yearOf(mainMonthEl.value); } }
 function updateBackToTodayBtn(){
   document.getElementById("mainBackToTodayBtn").classList.toggle("is-cur", mainMonthEl.value===todayMonthKey());
   document.getElementById("mainBackToPrevBtn").classList.toggle("is-cur", mainMonthEl.value===prevMonthKey(todayMonthKey()));
 }
 document.getElementById("mainBackToTodayBtn").addEventListener("click", function(){
   mainMonthEl.value = todayMonthKey();
-  renderMain();
+  yearFollowsMonth(); renderMain();
 });
 document.getElementById("mainBackToPrevBtn").addEventListener("click", function(){
   mainMonthEl.value = prevMonthKey(todayMonthKey());
-  renderMain();
+  yearFollowsMonth(); renderMain();
 });
 
-mainMonthEl.addEventListener("change", renderMain);
+mainMonthEl.addEventListener("change", function(){ yearFollowsMonth(); renderMain(); });
 mainYearEl.addEventListener("change", renderMain);
 document.getElementById("mainRangeStart").addEventListener("change", renderMain);
 document.getElementById("mainRangeEnd").addEventListener("change", renderMain);
@@ -1970,7 +1974,7 @@ function trendInfoText(keys1, metric){
 function trendPickMonth(key){
   trendSelKey = (trendSelKey===key) ? null : key;      // повторный тап снимает выбор
   if(trendSelKey && prefs.trendPick!==false){
-    mainMonthEl.value = key;
+    mainMonthEl.value = key; yearFollowsMonth();
     svcMode = "month"; donutMode = "month";
     ["segSvc","segDonut"].forEach(function(id){
       document.getElementById(id).querySelectorAll(".seg-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mode")==="month"); });
@@ -3459,7 +3463,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.8";
+var APP_VERSION = "4.9";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3472,7 +3476,7 @@ function renderAppFooter(){
     "Последний экспорт: <b>"+fmtDateTime(localStorage.getItem(LAST_BACKUP_KEY))+"</b><br>"+
     "Последний импорт: <b>"+fmtDateTime(localStorage.getItem(LAST_IMPORT_KEY))+"</b><br>"+
     "Синхронизация: <b>"+syncStatusText()+"</b>"+
-    "<div class=\"copyright\">© 2026 Сергей Добычин. Все права защищены.</div>";
+    "<div class=\"copyright\">© 2026–2027 Сергей Добычин. Все права защищены.</div>";
 }
 function pad2(n){ return n<10? "0"+n : ""+n; }
 function backupFileName(){
@@ -4328,7 +4332,10 @@ function remPlan(now, ahead){
   var T = remTerms(), cur = now.getFullYear()+"-"+pad2(now.getMonth()+1), prev = prevMonthKey(cur), today = cur+"-"+pad2(now.getDate()), out = [];
   function put(code, key, t, inKey, text, bot){ var from = dayIn(inKey, t[0]), due = dayIn(inKey, t[1]); if(ahead || from<=today) out.push({code:code, key:key, from:from, due:due, text:text.replace("{м}", shortMonth(monthFullLabel(key))), bot:bot+monthFullLabel(key)}); }
   var months = ahead ? [prev, cur] : [prev];
-  months.forEach(function(k){ if(!mainReadingsFilled(data.monthly[k])) put("read-gasel", k, T.gasel, nextMonthKey(k), "Показания: газ, свет · {м}", "Внести показания газа и света за "); });
+  months.forEach(function(k){   // называем только то, чего не хватает
+    var m = data.monthly[k], g = !fieldFilled(m, "gasReading"), e = !fieldFilled(m, "elReading");
+    if(g || e) put("read-gasel", k, T.gasel, nextMonthKey(k), "Показания: "+(g&&e ? "газ, свет" : g ? "газ" : "свет")+" · {м}", "Внести показания "+(g&&e ? "газа и света" : g ? "газа" : "света")+" за ");
+  });
   if(!waterReadingFilled(data.monthly[cur])) put("read-water", cur, T.water, cur, "Показания: вода · {м}", "Внести показания воды за ");
   var pay = monthKeys().filter(function(k){ return k<cur; }).slice(-3); if(pay.indexOf(prev)<0) pay.push(prev); if(ahead) pay.push(cur);
   pay.forEach(function(k){
@@ -4337,8 +4344,9 @@ function remPlan(now, ahead){
     if(wait && k<cur) put("pay", k, T.pay, nextMonthKey(k), "Ждёт оплаты · {м}: "+fmt(monthTotal(m)), "Оплатить коммунальные услуги за ");
     else if(k>=prev && (k===cur || !allPaymentsFilled(m))) put("pay", k, T.pay, nextMonthKey(k), "Оплата · {м}", "Оплатить коммунальные услуги за ");
   });
-  // показания внесены, но не отмечены как переданные — последний такой месяц
-  var sent = monthKeys().slice(-3).reverse().filter(function(k){ return k<cur && data.monthly[k].monthSent===0 && hasReadings(data.monthly[k]); })[0];
+  // показания внесены, но не отмечены как переданные — последний такой месяц. За прошлый месяц — только когда есть и газ, и свет:
+  // до этого напоминаем внести, два дела сразу не показываем
+  var sent = monthKeys().slice(-3).reverse().filter(function(k){ return k<cur && data.monthly[k].monthSent===0 && (k===prev ? mainReadingsFilled(data.monthly[k]) : hasReadings(data.monthly[k])); })[0];
   if(sent) put("send", sent, T.gasel, nextMonthKey(sent), "Передать показания · {м}", "Передать показания за ");
   return out;
 }

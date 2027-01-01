@@ -23,7 +23,7 @@ for(const id of ['#monthPaidBtn','#monthSentBtn']){let c=await col(id);if(!c.vis
 // авторство
 await p.click('#gearBtn');await p.waitForTimeout(250);
 const last=await p.$eval('#appFooter',e=>({t:e.innerText.trim().split('\n').filter(Boolean).pop(),all:e.innerText}));
-ok(last.t==='© 2026 Сергей Добычин. Все права защищены.','авторство — последняя строка блока версии');
+ok(last.t==='© 2026–2027 Сергей Добычин. Все права защищены.','авторство — последняя строка блока версии');
 ok(last.all.indexOf('Версия программы')<last.all.indexOf('©')&&last.all.indexOf('Синхронизация')<last.all.indexOf('©'),'после версии и строк о состоянии');
 await p.screenshot({path:'/tmp/set.png'});
 await p.click('#settingsClose');await p.click('.tab-btn[data-tab="input"]');await p.waitForTimeout(200);
