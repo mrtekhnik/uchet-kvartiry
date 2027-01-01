@@ -1438,7 +1438,10 @@ function load(){
   persist(d);
   return d;
 }
+var STEP_LISTS = ["extra","events","info"], STEP_CATS = ["categories","eventCategories"];
+var stepSnap = null;   // расходы, события и справочники на момент последнего сохранения (для «↶»)
 function persist(d){
+  stepSnap = null; try{ stepSnap = stepParts(d); }catch(e){}
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }catch(e){}
   try{ if(typeof scheduleRemPush==="function") scheduleRemPush(); }catch(e){}   // после любого изменения данных — обновить напоминания для бота
 }
@@ -1523,6 +1526,7 @@ function trackChanges(){
 }
 function save(){ trackChanges(); persist(data); }
 initTrack();
+stepSnap = stepParts(data);
 
 // ============================================================
 // СИСТЕМНАЯ «НАЗАД»: закрывает открытое окно, а не уводит из приложения
@@ -1658,6 +1662,38 @@ function showUndoToast(message, restoreFn, quiet){
   if(undoStack.length>UNDO_MAX) undoStack.shift();
   if(quiet){ hideUndoToast(); renderUndo(false); }
   else renderUndo(true);
+}
+// Шаг отмены для расходов, событий и справочников: вместо save() — saveStep("что сделано", тихо).
+// Возвращаются только записи, изменённые этим шагом, остальное не трогаем. Что было до шага — снимок последнего сохранения.
+function stepParts(d){ var o = {}; STEP_LISTS.concat(STEP_CATS).forEach(function(k){ o[k] = d[k]||[]; }); return JSON.stringify(o); }
+function saveStep(message, quiet){
+  var was = stepSnap;
+  save();
+  if(!was || was===stepSnap) return;
+  var a = JSON.parse(was), b = JSON.parse(stepSnap);
+  showUndoToast(message, function(){ undoStep(a, b); }, quiet);
+}
+function undoStep(a, b){
+  STEP_LISTS.forEach(function(k){
+    if(JSON.stringify(a[k])===JSON.stringify(b[k])) return;
+    var has = function(l, id){ return l.find(function(x){ return x.id===id; }); };
+    var l = data[k].filter(function(x){ return has(a[k], x.id) || !has(b[k], x.id); });      // добавленное шагом убрать
+    a[k].forEach(function(x, i){
+      var y = has(b[k], x.id), j = l.findIndex(function(z){ return z.id===x.id; });
+      if(y && JSON.stringify(x)===JSON.stringify(y)) return;
+      if(j>=0) l[j] = x; else if(!y) l.splice(Math.min(i, l.length), 0, x);                  // изменённое и удалённое вернуть
+    });
+    if(l.length===a[k].length && l.every(function(x){ return has(a[k], x.id); })){           // тот же набор — вернуть и порядок
+      var at = {}; a[k].forEach(function(x, i){ at[x.id] = i; }); l.sort(function(x, y){ return at[x.id]-at[y.id]; });
+    }
+    data[k] = l;
+  });
+  STEP_CATS.forEach(function(k){ if(JSON.stringify(a[k])!==JSON.stringify(b[k])) data[k] = a[k].slice(); });
+  save();
+  if(editingExpenseId && !data.extra.some(function(x){ return x.id===editingExpenseId; })) setExpenseEditMode(null);
+  if(editingEventId && !data.events.some(function(x){ return x.id===editingEventId; })) setEventEditMode(null);
+  if(ownEdit && ownEdit!=="new" && !data.info.some(function(x){ return x.id===ownEdit; })) ownEdit = null;
+  renderMain(); renderExtraTab(); renderRefTab(); renderLinkChips(); renderRemCard(); renderTariffCard(); updateInputHints(inputMonthEl.value);
 }
 function doUndo(){
   var it = undoStack.pop();
@@ -2881,7 +2917,7 @@ document.getElementById("addExpenseBtn").addEventListener("click", function(){
   } else {
     data.extra.push({id:"e"+Date.now(), date:date, category:category, amount:amount, note:note});
   }
-  save();
+  saveStep("Расход «"+category+", "+fmt(amount)+"» "+(editingExpenseId ? "изменён." : "добавлен."), !editingExpenseId);
   setExpenseEditMode(null);
   renderExtraTab();
 });
@@ -3018,13 +3054,8 @@ function renderExtraList(){
       if(!confirm("Удалить запись «"+backup.category+", "+fmt(backup.amount)+"»? После удаления можно будет отменить.")) return;
       data.extra.splice(idx,1);
       if(editingExpenseId===id) setExpenseEditMode(null);
-      save();
+      saveStep("Запись «"+backup.category+", "+fmt(backup.amount)+"» удалена.");
       renderExtraTab();
-      showUndoToast("Запись «"+backup.category+", "+fmt(backup.amount)+"» удалена.", function(){
-        data.extra.splice(idx,0,backup);
-        save();
-        renderExtraTab();
-      });
     });
   });
 }
@@ -3056,7 +3087,7 @@ function renderCategoryChips(){
       var cat = x.getAttribute("data-cat");
       if(confirm('Удалить категорию "'+cat+'"? Уже сохранённые расходы этой категории не изменятся.')){
         data.categories = data.categories.filter(function(c){return c!==cat;});
-        save();
+        saveStep("Категория «"+cat+"» удалена.");
         renderRefTab();
       }
     });
@@ -3077,7 +3108,7 @@ function renderCategoryChips(){
       var idx = data.categories.indexOf(oldName);
       if(idx>-1) data.categories[idx] = newName;
       data.extra.forEach(function(e){ if(e.category===oldName) e.category = newName; });
-      save();
+      saveStep("Категория «"+oldName+"» переименована в «"+newName+"».");
       renderRefTab();
     });
   });
@@ -3086,7 +3117,7 @@ document.getElementById("addCategoryBtn").addEventListener("click", function(){
   var input = document.getElementById("newCategoryInput");
   var val = input.value.trim();
   if(!val) return;
-  if(data.categories.indexOf(val)===-1){ data.categories.push(val); save(); }
+  if(data.categories.indexOf(val)===-1){ data.categories.push(val); saveStep("Категория «"+val+"» добавлена.", true); }
   input.value = "";
   renderRefTab();
 });
@@ -3102,7 +3133,7 @@ function renderEventCategoryChips(){
       if(data.eventCategories.length<=1){ alert("Должна остаться хотя бы одна категория."); return; }
       if(confirm('Удалить категорию "'+cat+'"? Уже сохранённые события этой категории не изменятся.')){
         data.eventCategories = data.eventCategories.filter(function(c){return c!==cat;});
-        save();
+        saveStep("Категория «"+cat+"» удалена.");
         renderRefTab();
       }
     });
@@ -3123,7 +3154,7 @@ function renderEventCategoryChips(){
       var idx = data.eventCategories.indexOf(oldName);
       if(idx>-1) data.eventCategories[idx] = newName;
       data.events.forEach(function(ev){ if(ev.category===oldName) ev.category = newName; });
-      save();
+      saveStep("Категория «"+oldName+"» переименована в «"+newName+"».");
       renderRefTab();
     });
   });
@@ -3132,7 +3163,7 @@ document.getElementById("addEventCategoryBtn").addEventListener("click", functio
   var input = document.getElementById("newEventCategoryInput");
   var val = input.value.trim();
   if(!val) return;
-  if(data.eventCategories.indexOf(val)===-1){ data.eventCategories.push(val); save(); }
+  if(data.eventCategories.indexOf(val)===-1){ data.eventCategories.push(val); saveStep("Категория «"+val+"» добавлена.", true); }
   input.value = "";
   renderRefTab();
 });
@@ -3164,7 +3195,7 @@ function moveInfoRow(id, dir){
   var tmp = data.info[idx];
   data.info[idx] = data.info[newIdx];
   data.info[newIdx] = tmp;
-  save();
+  saveStep("Строка «"+(tmp.label||"без названия")+"» передвинута.", true);
   renderInfoFields();
 }
 
@@ -3218,8 +3249,9 @@ function renderInfoFields(){
       if(newVal===row.label) return;
       var ok = confirm('Изменить название\n«'+(row.label||"(пусто)")+'»\nна\n«'+(newVal||"(пусто)")+'»?');
       if(!ok){ ta.value = row.label; autoGrow(ta); return; }
+      var oldL = row.label;
       row.label = newVal;
-      save();
+      saveStep("Название «"+(oldL||"без названия")+"» изменено.", true);
       flashSaved(row.label || "(без названия)");
     });
   });
@@ -3234,7 +3266,7 @@ function renderInfoFields(){
       var ok = confirm('Изменить значение поля «'+(row.label||"(без названия)")+'»\nс «'+(row.value||"(пусто)")+'»\nна «'+(newVal||"(пусто)")+'»?');
       if(!ok){ inp.value = row.value; autoGrow(inp); return; }
       row.value = newVal;
-      save();
+      saveStep("Строка «"+(row.label||"без названия")+"» изменена.", true);
       flashSaved(row.label || "(без названия)");
     });
   });
@@ -3250,7 +3282,7 @@ function renderInfoFields(){
       var row = data.info.find(function(r){return r.id===id;});
       if(confirm('Удалить поле "'+(row?row.label:"")+'"?')){
         data.info = data.info.filter(function(r){return r.id!==id;});
-        save();
+        saveStep("Строка «"+((row&&row.label)||"без названия")+"» удалена.");
         renderInfoFields();
       }
     });
@@ -3265,7 +3297,7 @@ document.getElementById("infoEditBtn").addEventListener("click", function(){
 });
 document.getElementById("addInfoFieldBtn").addEventListener("click", function(){
   data.info.push({id:"i"+Date.now(), label:"", value:""});
-  save();
+  saveStep("Строка добавлена.", true);
   renderInfoFields();
   var last = document.querySelector("#infoFields .info-row:last-child .info-label-input");
   if(last) last.focus();
@@ -3321,7 +3353,7 @@ document.getElementById("addEventBtn").addEventListener("click", function(){
   } else {
     data.events.push({id:"ev"+Date.now(), date:date, category:category, type:type, description:desc, note:note});
   }
-  save();
+  saveStep("Событие «"+type+"» "+(editingEventId ? "изменено." : "добавлено."), !editingEventId);
   setEventEditMode(null);
   renderEventList();
 });
@@ -3356,13 +3388,8 @@ function renderEventList(){
       if(!confirm("Удалить событие «"+backup.type+"»? После удаления можно будет отменить.")) return;
       data.events.splice(idx,1);
       if(editingEventId===id) setEventEditMode(null);
-      save();
+      saveStep("Событие «"+backup.type+"» удалено.");
       renderEventList();
-      showUndoToast("Событие «"+backup.type+"» удалено.", function(){
-        data.events.splice(idx,0,backup);
-        save();
-        renderEventList();
-      });
     });
   });
 }
@@ -3485,7 +3512,7 @@ function renderLinkFields(){
         var g = function(k){ return row.querySelector('[data-lf="'+k+'"]').value; };
         l.label = g("label").trim(); l.url = g("url").trim(); l.text = g("text"); l.block = g("block");
         r.label = l.label; r.value = linkPack(l);
-        save(); renderLinkChips();
+        saveStep("Ссылка «"+(l.label||"без названия")+"» изменена.", true); renderLinkChips();
         toastMsg("Сохранено ✓");
       });
     });
@@ -3497,7 +3524,7 @@ function renderLinkFields(){
       if(!confirm('Удалить ссылку «'+(r?r.label:"")+'»?')) return;
       data.info = data.info.filter(function(x){ return x.id!==id; });
       if(!linkRows().length && !data.info.some(function(x){ return x.id==="lnk_none"; })) data.info.push({id:"lnk_none", label:"", value:"{}"});
-      save(); renderLinkFields(); renderLinkChips();
+      saveStep("Ссылка «"+((r&&r.label)||"без названия")+"» удалена."); renderLinkFields(); renderLinkChips();
     });
   });
 }
@@ -3510,7 +3537,7 @@ document.getElementById("linkEditBtn").addEventListener("click", function(){
 document.getElementById("addLinkBtn").addEventListener("click", function(){
   data.info = data.info.filter(function(x){ return x.id!=="lnk_none"; });
   data.info.push({id:"lnk_n"+Date.now(), label:"Новая ссылка", value:linkPack({url:"", text:"", block:"el"})});
-  save(); renderLinkFields(); renderLinkChips();
+  saveStep("Ссылка добавлена.", true); renderLinkFields(); renderLinkChips();
 });
 function renderRefTab(){
   renderLinkFields();
@@ -3530,7 +3557,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "5.0";
+var APP_VERSION = "5.1";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3759,6 +3786,7 @@ document.getElementById("backupImportInput").addEventListener("change", function
       var prevData = data;
       data = migrateInfo(parsed);
       save();
+      undoStack.length = 0; renderUndo(false);   // старые шаги относятся к прежним данным
       localStorage.setItem(LAST_IMPORT_KEY, new Date().toISOString());
       renderLastBackupHint();
       st.style.color = "var(--primary-ink)";
@@ -3783,6 +3811,7 @@ document.getElementById("resetAllBtn").addEventListener("click", function(){
   if(!confirm("Точно удалить всё? Подтвердите ещё раз.")) return;
   data = buildDefaultData();
   save();
+  undoStack.length = 0; renderUndo(false);
   slogSave([]); renderSyncLog();
   initMainSelectors(); initTrendSelectors();
   renderMain();
@@ -4384,7 +4413,7 @@ function remDate(y, m, d){ return y+"-"+pad2(m)+"-"+pad2(d); }
 // ---------- тарифы, сроки и свои напоминания ----------
 var REM_DEF = {gasel:[1,3], water:[17,23], pay:[10,15]};
 function svcGet(id){ var r = data.info.find(function(x){ return x.id===id; }); if(!r) return {}; try{ return JSON.parse(r.value||"{}") || {}; }catch(e){ return {}; } }
-function svcSet(id, label, o){ var r = data.info.find(function(x){ return x.id===id; }), v = JSON.stringify(o); if(r){ r.label = label; r.value = v; } else data.info.push({id:id, label:label, value:v}); save(); }
+function svcSet(id, label, o, msg, quiet){ var r = data.info.find(function(x){ return x.id===id; }), v = JSON.stringify(o); if(r){ r.label = label; r.value = v; } else data.info.push({id:id, label:label, value:v}); saveStep(msg, quiet); }
 function tariffs(){ return svcGet("lnk_set_tariff"); }
 // Ожидаемая сумма: только подсказка в формах ввода. Цена одна, нынешняя, поэтому старые месяцы не считаем.
 function expectedPay(kind, key, cur){
@@ -4439,13 +4468,12 @@ function ownNext(o, now){
   return pick;
 }
 function ownRepeatText(o){ var day = +o.d.slice(8,10); return o.r==="month" ? "каждый месяц · "+day+"-го" : o.r==="year" ? "каждый год · "+day+" "+MONTH_NAMES[+o.d.slice(5,7)-1].toLowerCase() : (o.done ? "сделано · " : "один раз · ")+dateRu(o.d); }
-function ownSave(id, text, v){ svcSet(id, text, v); renderReminders(); renderRemCard(); }
+function ownSave(id, text, v, msg, quiet){ svcSet(id, text, v, msg, quiet); renderReminders(); renderRemCard(); }
 document.getElementById("reminderList").addEventListener("click", function(e){
   var b = e.target.closest(".rdone"); if(!b) return;
   var id = b.getAttribute("data-own"), o = ownReminders().find(function(x){ return x.id===id; }); if(!o) return;
   var was = svcGet(id), v = Object.assign({}, was, {done:ownNext(o, new Date())});
-  ownSave(id, o.text, v);
-  showUndoToast("Отмечено: "+o.text, function(){ ownSave(id, o.text, was); });
+  ownSave(id, o.text, v, "Отмечено: "+o.text);
 });
 var ownEdit = null;   // id правки, "new" — новое, null — форма закрыта
 function renderTariffCard(){ var t = tariffs(); ["gas","el","water"].forEach(function(k){ var e = document.getElementById("trf_"+k); if(document.activeElement!==e) e.value = t[k] || ""; }); }
@@ -4471,14 +4499,14 @@ function openOwnForm(id){
   document.getElementById("trf_"+k).addEventListener("change", function(){
     var t = Object.assign({}, tariffs()), v = parseFloat(this.value);
     if(v>0) t[k] = v; else { delete t[k]; this.value = ""; }
-    svcSet("lnk_set_tariff", "Тарифы", t); updateInputHints(inputMonthEl.value);
+    svcSet("lnk_set_tariff", "Тарифы", t, "Тариф изменён.", true); updateInputHints(inputMonthEl.value);
   });
 });
 Object.keys(REM_DEF).forEach(function(k){ [0,1].forEach(function(i){
   document.getElementById("rt_"+k+i).addEventListener("change", function(){
     var T = remTerms(), p = T[k].slice(), v = Math.min(31, Math.max(1, parseInt(this.value,10) || REM_DEF[k][i]));
     p[i] = v; if(p[0]>p[1]) p[1-i] = v;
-    T[k] = p; this.blur(); svcSet("lnk_set_rem", "Сроки", T); renderRemCard(); renderReminders();
+    T[k] = p; this.blur(); svcSet("lnk_set_rem", "Сроки", T, "Срок изменён.", true); renderRemCard(); renderReminders();
   });
 }); });
 document.getElementById("ownList").addEventListener("click", function(e){ var b = e.target.closest("[data-own]"); if(b) openOwnForm(b.getAttribute("data-own")); });
@@ -4491,13 +4519,12 @@ document.getElementById("ownSaveBtn").addEventListener("click", function(){
   var id = ownEdit==="new" ? "lnk_rem_"+newId("") : ownEdit, old = ownEdit==="new" ? {} : svcGet(id), v = {r:rep, d:d, n:+document.getElementById("own_before").value||0};
   if(old.done && old.r===rep && old.d===d) v.done = old.done;   // сменили дату или повтор — отметка «готово» снимается
   else if(rep!=="once") v.done = dayShift(todayDateKey(), -1);   // повторяющееся начинается с ближайшего срока, прошлые не считаем пропущенными
-  ownEdit = null; ownSave(id, text, v);
+  var isNew = ownEdit==="new"; ownEdit = null; ownSave(id, text, v, "Напоминание «"+text+"» "+(isNew ? "добавлено." : "изменено."), isNew);
 });
 document.getElementById("ownDelBtn").addEventListener("click", function(){
   var id = ownEdit, i = data.info.findIndex(function(x){ return x.id===id; }); if(i<0) return;
   var row = data.info[i]; ownEdit = null;
-  data.info.splice(i,1); save(); renderReminders(); renderRemCard();
-  showUndoToast("Удалено: "+row.label, function(){ data.info.push(row); save(); renderReminders(); renderRemCard(); });
+  data.info.splice(i,1); saveStep("Удалено: "+row.label); renderReminders(); renderRemCard();
 });
 function buildReminderItems(now){
   now = now || new Date();
