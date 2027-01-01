@@ -50,6 +50,21 @@ for(const framed of [true,false]){
   await A.click(btn);ok((await A.textContent(btn))==='✓',name+': режим правки включён');
   await back();ok((await A.textContent(btn)).includes('✏')&&await where()==='app','«Назад» вышло из правки: '+name);
   await A.click(btn);await A.click(btn);ok((await A.textContent(btn)).includes('✏'),'«Готово» вышло из правки: '+name);await toTiles(name);await fresh();}
+ // 5. форма своего напоминания
+ await A.click('nav.tabbar button:nth-child(4)');
+ {const shown=()=>A.evaluate(()=>document.getElementById('ownForm').style.display==='block');
+ if(!(await A.isVisible('#ownAddBtn'))){await A.evaluate(()=>document.querySelector('[data-fold=rem] .fold-head').click());await p.waitForTimeout(250);}
+ await A.click('#ownAddBtn');ok(await shown(),'форма напоминания открыта');await back();ok(!(await shown())&&await where()==='app','«Назад» закрыло форму напоминания');
+ await A.click('#ownAddBtn');await A.click('#ownCancelBtn');ok(!(await shown()),'«Отмена» закрыла форму напоминания');
+ await A.click('#ownAddBtn');await A.fill('#own_text','Проверка');await A.fill('#own_date','2031-01-01');await A.click('#ownSaveBtn');await p.waitForTimeout(300);ok(!(await shown())&&await A.evaluate(()=>/Проверка/.test(document.getElementById('ownList').textContent)),'сохранение закрыло форму');
+ await A.click('#ownList [data-own]');await back();ok(!(await shown())&&await where()==='app','«Назад» закрыло правку напоминания');
+ await A.click('#ownList [data-own]');await A.click('#ownDelBtn');await p.waitForTimeout(300);ok(!(await shown())&&await A.evaluate(()=>!/Проверка/.test(document.getElementById('ownList').textContent)),'удаление закрыло форму');
+ await toTiles('напоминание');await fresh();}
+ // 6. правка события
+ await A.click('nav.tabbar button:nth-child(4)');
+ await A.evaluate(()=>{document.getElementById('ev_date').value='2030-01-01';document.getElementById('ev_type').value='Проверка';document.getElementById('addEventBtn').click();});await p.waitForTimeout(300);
+ if(!(await A.isVisible('#eventList .event-row'))){await A.evaluate(()=>document.getElementById('eventList').closest('.fold-card').querySelector('.fold-head').click());await p.waitForTimeout(250);}
+ await A.click('#eventList .event-row .desc');await p.waitForTimeout(500);const evE=()=>A.evaluate(()=>/Изменить/.test(document.getElementById('eventFormTitle').textContent));ok(await evE(),'правка события открыта');await back();ok(!(await evE())&&await where()==='app','«Назад» отменило правку события');await toTiles('событие');await fresh();
  ok(errs.length===0,'ошибок в консоли нет '+errs.join('|'));
  await ctx.close();}
 console.log(fails?'ЕСТЬ ОШИБКИ: '+fails:'ВСЕ ПРОВЕРКИ OK');await b.close()})();

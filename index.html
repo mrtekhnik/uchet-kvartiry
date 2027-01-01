@@ -1704,7 +1704,7 @@ function undoStep(a, b){
   save();
   if(editingExpenseId && !data.extra.some(function(x){ return x.id===editingExpenseId; })) setExpenseEditMode(null);
   if(editingEventId && !data.events.some(function(x){ return x.id===editingEventId; })) setEventEditMode(null);
-  if(ownEdit && ownEdit!=="new" && !data.info.some(function(x){ return x.id===ownEdit; })) ownEdit = null;
+  if(ownEdit && ownEdit!=="new" && !data.info.some(function(x){ return x.id===ownEdit; })) closeOwnForm();
   renderMain(); renderExtraTab(); renderRefTab(); renderLinkChips(); renderRemCard(); renderTariffCard(); updateInputHints(inputMonthEl.value);
 }
 function doUndo(){
@@ -3585,7 +3585,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "5.3";
+var APP_VERSION = "5.4";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -4504,10 +4504,12 @@ function renderRemCard(){
   document.getElementById("ownForm").style.display = ownEdit ? "block" : "none";
   document.getElementById("ownAddBtn").style.display = ownEdit ? "none" : "block";
 }
+function hideOwnForm(){ ownEdit = null; renderRemCard(); }
+function closeOwnForm(){ navClose("remedit", hideOwnForm); }
 function openOwnForm(id){
   var o = id==="new" ? {text:"", d:todayDateKey(), r:"month", before:0} : ownReminders().find(function(x){ return x.id===id; });
   if(!o) return;
-  ownEdit = id;
+  ownEdit = id; navPush("remedit", hideOwnForm);   // «Назад» закрывает форму
   document.getElementById("own_text").value = o.text; document.getElementById("own_date").value = o.d;
   document.getElementById("own_repeat").value = o.r; document.getElementById("own_before").value = String(o.before);
   document.getElementById("ownDelBtn").style.display = id==="new" ? "none" : "";
@@ -4529,7 +4531,7 @@ Object.keys(REM_DEF).forEach(function(k){ [0,1].forEach(function(i){
 }); });
 document.getElementById("ownList").addEventListener("click", function(e){ var b = e.target.closest("[data-own]"); if(b) openOwnForm(b.getAttribute("data-own")); });
 document.getElementById("ownAddBtn").addEventListener("click", function(){ openOwnForm("new"); });
-document.getElementById("ownCancelBtn").addEventListener("click", function(){ ownEdit = null; renderRemCard(); });
+document.getElementById("ownCancelBtn").addEventListener("click", closeOwnForm);
 document.getElementById("ownSaveBtn").addEventListener("click", function(){
   var text = document.getElementById("own_text").value.trim(), d = document.getElementById("own_date").value, rep = document.getElementById("own_repeat").value;
   if(!text){ document.getElementById("own_text").focus(); return; }
@@ -4537,11 +4539,11 @@ document.getElementById("ownSaveBtn").addEventListener("click", function(){
   var id = ownEdit==="new" ? "lnk_rem_"+newId("") : ownEdit, old = ownEdit==="new" ? {} : svcGet(id), v = {r:rep, d:d, n:+document.getElementById("own_before").value||0};
   if(old.done && old.r===rep && old.d===d) v.done = old.done;   // сменили дату или повтор — отметка «готово» снимается
   else if(rep!=="once") v.done = dayShift(todayDateKey(), -1);   // повторяющееся начинается с ближайшего срока, прошлые не считаем пропущенными
-  var isNew = ownEdit==="new"; ownEdit = null; ownSave(id, text, v, "Напоминание «"+text+"» "+(isNew ? "добавлено." : "изменено."), isNew);
+  var isNew = ownEdit==="new"; closeOwnForm(); ownSave(id, text, v, "Напоминание «"+text+"» "+(isNew ? "добавлено." : "изменено."), isNew);
 });
 document.getElementById("ownDelBtn").addEventListener("click", function(){
   var id = ownEdit, i = data.info.findIndex(function(x){ return x.id===id; }); if(i<0) return;
-  var row = data.info[i]; ownEdit = null;
+  var row = data.info[i]; closeOwnForm();
   data.info.splice(i,1); saveStep("Удалено: "+row.label); renderReminders(); renderRemCard();
 });
 function buildReminderItems(now){
