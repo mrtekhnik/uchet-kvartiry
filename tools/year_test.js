@@ -1,0 +1,31 @@
+// Карточка «Итоги года». node tools/year_test.js [папка для снимков]  (сервер: python3 -m http.server 8780). Данные вымышленные.
+const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log(c?'  ok  ':'  FAIL',m);};
+const mk=()=>{const mo={};let g=1000,e=5000,w=200;mo['2024-12']={gasReading:g,elReading:e,waterReading:w};for(const y of [2025,2026])for(let i=1;i<=12;i++){const f=y===2026;g+=f?11:10;e+=f?90:100;w+=2;mo[y+'-'+String(i).padStart(2,'0')]={gasReading:g,elReading:e,waterReading:w,gasPayment:f?110:100,deliveryPayment:60,elPayment:(f?390:432)+(i===3?50:0),waterPayment:180,rent:120,monthPaid:1,monthSent:1};}
+ return {monthly:mo,extra:[{id:'a',date:'2026-06-10',category:'Ремонт',amount:3000,note:''},{id:'b',date:'2025-12-10',category:'Ремонт',amount:500,note:''}],events:[],info:[],categories:['Ремонт'],eventCategories:['Другое']};};
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});
+ const open=async(d,prefs={},o={})=>{const c=await b.newContext({viewport:{width:o.w||393,height:o.h||873},serviceWorkers:'block',deviceScaleFactor:o.s||1}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.clock.install({time:new Date(o.now||'2027-01-01T12:00:00+02:00')});
+  await p.addInitScript(([d,f])=>{if(!localStorage.getItem('__i')){localStorage.setItem('__i','1');localStorage.setItem('utilityTrackerData_v1',JSON.stringify(d));localStorage.setItem('utilityTrackerPrefs_v1',JSON.stringify(Object.assign({m27:1},f)));}},[d,prefs]);await p.goto('http://localhost:8780/index.html');await p.clock.runFor(500);return p;};
+ const year=async(p,y)=>{await p.selectOption('#mainYear',y);await p.clock.runFor(100);},rows=p=>p.$$eval('.yt tr',t=>t.slice(1).map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,' ')).join('|'))),txt=p=>p.$eval('#yearBody',e=>e.textContent.replace(/[\u00a0\u202f]/g,' '));
+ let d=mk(),p=await open(d);await year(p,'2026');
+ ok(await p.$eval('#yearCard',e=>e.classList.contains('folded')),'сначала свёрнута');const h=await p.$eval('#yearCard',e=>Math.round(e.getBoundingClientRect().height));ok(h<=50,'свёрнутая — одна строка: '+h);
+ ok(await p.evaluate(()=>document.querySelector('[data-card=services]').nextElementSibling.id==='yearCard'),'стоит после «Услуг»');
+ await p.click('#yearTitle');ok(await p.isVisible('.yt'),'раскрывается');let r=await rows(p),t=await txt(p);console.log('   '+r.join('\n   '));
+ ok(r[0]==='Газ132 м³ · +12|1 200|1 320|+120','газ');ok(r[2]==='Свет1 080 кВт·ч · −120|5 234|4 730|−504','свет');ok(r[3]==='Вода24 м³|2 160|2 160|0','вода без изменений');
+ ok(r[5]==='Коммуналка|10 754|10 370|−384'&&r[6]==='Доп. расходы|500|3 000|+2 500'&&r[7]==='Всего|11 254|13 370|+2 116','итоги');
+ ok(/Сравнение с 2025 · январь–декабрь/.test(t)&&/В среднем, месяц864 грн/.test(t)&&/Самый дорогойМарт · 910 грн/.test(t)&&!/Не учтено|Нет сумм/.test(t),'подписи, среднее, самый дорогой');
+ ok(await p.$eval('.yt .up',e=>getComputedStyle(e).color)!==await p.$eval('.yt .down',e=>getComputedStyle(e).color),'рост и снижение разного цвета');
+ await p.reload();await p.clock.runFor(400);ok(await p.isVisible('.yt'),'раскрытие запомнилось');
+ await year(p,'2027');ok(/За 2027 данных пока нет/.test(await txt(p)),'пустой год');await year(p,'2025');r=await rows(p);ok(r[0]==='Газ120 м³|1 200','без прошлого года — одна колонка: '+r[0]);ok(!/Сравнение/.test(await txt(p)),'без «Сравнение»');
+ // декабрь внесён не весь
+ d=mk();delete d.monthly['2026-12'].gasPayment;delete d.monthly['2026-12'].elPayment;p=await open(d,{fold:{year:false}});await year(p,'2026');r=await rows(p);t=await txt(p);
+ ok(/Сравнение с 2025 · январь–ноябрь/.test(t)&&/Не учтено: декабрь — внесены не все суммы/.test(t),'неполный декабрь не учтён и назван');ok(r[0].endsWith('|1 100|1 210|+110')&&r[6]==='Доп. расходы|0|3 000|+3 000','оба года за 11 месяцев: '+r[0]);
+ // текущий год: сравниваются те же месяцы
+ d=mk();for(let i=4;i<=12;i++)delete d.monthly['2026-'+String(i).padStart(2,'0')];p=await open(d,{fold:{year:false}},{now:'2026-04-05T12:00:00+03:00'});await year(p,'2026');ok(/январь–март/.test(await txt(p))&&(await rows(p))[1]==='Доставка газа|180|180|0','год не закончен: январь–март с январём–мартом');
+ // старые пробелы
+ d=mk();for(const m of ['01','02','03'])delete d.monthly['2025-'+m].waterPayment;p=await open(d,{fold:{year:false}});await year(p,'2026');r=await rows(p);ok(r[3].endsWith('|—')&&r[5].endsWith('|—')&&/Нет сумм: Вода — 3 мес. 2025/.test(await txt(p)),'пробел в прошлом году: разница не показывается и названа причина');
+ // порядок карточек и скрытие
+ p=await open(mk(),{cardOrder:['kpi','services','period','trend','extra','structure','reminders']});ok(await p.evaluate(()=>document.querySelector('[data-card=services]').nextElementSibling.id==='yearCard'),'свой порядок карточек: встала после «Услуг»');
+ p=await open(mk(),{cards:{year:false}});ok(!await p.isVisible('#yearCard'),'скрывается в настройках');
+ for(const [w,f] of [[360,'1.15'],[393,'1.15'],[1300,'1']]){d=mk();d.extra[0].amount=133900;p=await open(d,{font:f,fold:{year:false}},{w});await year(p,'2026');ok(await p.evaluate(()=>{const c=document.getElementById('yearCard'),t=c.querySelector('.yt');return document.documentElement.scrollWidth<=innerWidth&&t.getBoundingClientRect().right<=c.getBoundingClientRect().right-10;}),'помещается: '+w+' px, шрифт '+f+' · '+await p.evaluate(()=>{const c=document.getElementById('yearCard').getBoundingClientRect(),t=document.querySelector('.yt').getBoundingClientRect();return Math.round(t.right)+' из '+Math.round(c.right)+', первый столбец '+Math.round(document.querySelector('.yt td').getBoundingClientRect().width);}));ok(!p.errs.length,'нет ошибок JS '+p.errs);}
+ if(process.argv[2])for(const th of ['teal','dark']){p=await open(mk(),{theme:th,fold:{year:false}},{s:2,h:1900});await year(p,'2026');await (await p.$('#yearCard')).screenshot({path:process.argv[2]+'/year_'+th+'.png'});if(th==='teal'){await p.click('#yearTitle');await p.screenshot({path:process.argv[2]+'/year_page.png',clip:{x:0,y:250,width:393,height:900}});}}
+ console.log(fails?'ПРОВАЛЕНО: '+fails:'ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ ('+n+')');await b.close();process.exit(fails?1:0);})();

@@ -64,7 +64,7 @@ ok(await p.$eval('#trendCompareToggle',e=>e.textContent.trim())==='⇄','кно�
 await p.click('#trendCompareToggle');await p.waitForTimeout(250);
 ok(await p.$eval('#trendCompareDetails',e=>getComputedStyle(e).display!=='none'),'«⇄» открывает сравнение');
 console.log('== подсказки i');
-ok(await p.$$eval('#tab-main .ibtn',a=>a.length)===3,'три значка i (Услуги, Динамика, Всего за месяц)');
+ok(await p.$$eval('#tab-main .ibtn',a=>a.length)===4,'четыре значка i (Услуги, Итоги года, Динамика, Всего за месяц)');
 await p.click('[data-card=services] .ibtn');await p.waitForTimeout(150);
 ok(await p.$$eval('.tip',a=>a.length)===1&&/к прошлому месяцу/.test(await p.$eval('.tip',e=>e.textContent)),'нажатие на i показывает подсказку');
 await p.click('[data-card=services] .ibtn');await p.waitForTimeout(150);

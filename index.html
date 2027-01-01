@@ -661,20 +661,20 @@
   .event-row{padding:8px 0;font-size:calc(15px * var(--fs));}
   .info-view-row{padding:6px 0;} .info-view-row .ivl{font-size:calc(14px * var(--fs));font-weight:400;} .info-view-row .ivv{font-size:calc(15px * var(--fs));}
   #linkFields .info-view-row .ivv{overflow-wrap:anywhere;}
-  #tab-ref .fold-head{justify-content:flex-start;gap:0;}
+  :is(#tab-ref,#yearCard) .fold-head{justify-content:flex-start;gap:0;}
   .fold-head .ibtn,.set-sec .ibtn{margin-left:9px;flex:none;}
   #tab-ref .fold-head .icon-btn{margin-left:auto;height:28px;order:1;}
   #tab-ref .icon-btn.on{background:var(--primary);color:#fff;border-color:var(--primary);}
   .fold-card.folded .fold-head .ibtn,.fold-card.folded .fold-head .icon-btn{display:none;}
-  #tab-ref > .fold-card.folded > .fold-head{margin:0 !important;} #tab-ref > .fold-card.folded{padding-top:8px;padding-bottom:8px;}
+  #tab-ref > .fold-card.folded > .fold-head,#yearCard.folded > .fold-head{margin:0 !important;} #tab-ref > .fold-card.folded,#yearCard.folded{padding-top:8px;padding-bottom:8px;}
   .fold-card.folded > .tip{display:none;}
   /* значок раскрытия: круг с уголком; закрыто — светлый, вниз; открыто — тёмный, вверх */
   .set-sec{justify-content:flex-start;}
-  #tab-ref .fold-head::before,.set-sec:not(.fixed)::before{content:"";order:2;flex:none;margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--primary);border:1px solid var(--primary);box-sizing:border-box;}
+  :is(#tab-ref,#yearCard) .fold-head::before,.set-sec:not(.fixed)::before{content:"";order:2;flex:none;margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--primary);border:1px solid var(--primary);box-sizing:border-box;}
   #tab-ref .fold-card:not(.folded) .fold-head:has(.icon-btn)::before{margin-left:10px;}
-  #tab-ref .fold-head::after,.set-sec:not(.fixed)::after{content:"";order:3;flex:none;box-sizing:border-box;width:10px;height:10px;margin:0 9px 0 -19px;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:translateY(2.5px) rotate(45deg);transition:none;}
-  #tab-ref .folded .fold-head::before,.set-sec.folded:not(.fixed)::before{background:var(--primary-soft);border-color:var(--pline);}
-  #tab-ref .folded .fold-head::after,.set-sec.folded:not(.fixed)::after{border-color:var(--primary-ink);transform:translateY(-2px) rotate(225deg);}
+  :is(#tab-ref,#yearCard) .fold-head::after,.set-sec:not(.fixed)::after{content:"";order:3;flex:none;box-sizing:border-box;width:10px;height:10px;margin:0 9px 0 -19px;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:translateY(2.5px) rotate(45deg);transition:none;}
+  #tab-ref .folded .fold-head::before,#yearCard.folded .fold-head::before,.set-sec.folded:not(.fixed)::before{background:var(--primary-soft);border-color:var(--pline);}
+  #tab-ref .folded .fold-head::after,#yearCard.folded .fold-head::after,.set-sec.folded:not(.fixed)::after{border-color:var(--primary-ink);transform:translateY(-2px) rotate(225deg);}
   .set-card .set-sec{padding:8px 0;min-height:28px;} .set-card .set-sec.fixed{padding:8px 0;}
   .year-head .yh-sum::after,.year-head.folded .yh-sum::after{content:"";display:inline-block;box-sizing:border-box;width:9px;height:9px;margin:0 3px 0 11px;border:solid var(--primary);border-width:2.5px 0 0 2.5px;transform:translateY(2px) rotate(45deg);}
   .year-head.folded .yh-sum::after{transform:translateY(-3px) rotate(225deg);}
@@ -693,6 +693,16 @@
   #tab-ref .info-view-row,#tab-ref .event-row{padding:10px 0;border-bottom-color:var(--pline);}
   #tab-ref .info-view-row .ivl,#tab-ref .event-row .top > span:first-child{color:var(--name-ink,var(--primary));font-weight:700;font-size:calc(14px * var(--fs));}
   #tab-ref .info-view-row .ivl{margin-bottom:3px;}
+  /* итоги года */
+  .yt{width:100%;border-collapse:collapse;font-size:calc(15px * var(--fs));color:var(--ink);font-variant-numeric:tabular-nums;}
+  .yt th{font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted);text-align:right;padding:2px 0 4px 8px;}
+  .yt td{border-top:1px solid var(--pline);padding:8px 0 8px 8px;text-align:right;vertical-align:top;white-space:nowrap;}
+  .yt td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere;}
+  .yt .was{color:var(--muted);} .yt .now,.yt .df,.yt tr.sum td{font-weight:700;}
+  .yt .up{color:var(--danger);} .yt .down{color:var(--good,#1E7A4A);}
+  .yt .q{font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted);margin-top:2px;}
+  .yl{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--pline);padding:8px 0;font-size:calc(15px * var(--fs));color:var(--ink);}
+  .yl b{text-align:right;}
   /* журнал синхронизации */
   .sl-e{padding:10px 0;border-bottom:1px solid var(--pline);} .sl-e:last-child{border-bottom:0;}
   .sl-t{font-size:calc(13px * var(--fs));color:var(--muted);}
@@ -841,6 +851,11 @@
         </div>
         <div class="card-sub svc-sub" id="svcSub"></div>
         <div class="bar-list" id="svcMonthBars"></div>
+      </div>
+
+      <div data-card="year" class="card" id="yearCard" data-fold="year">
+        <h2><span id="yearTitle">Итоги года</span><button type="button" class="ibtn" data-tip="Год — из «Периода». Сравниваются одинаковые месяцы двух лет; последние месяцы, где внесены не все суммы, не учитываются. «В среднем» и «Самый дорогой» — только коммуналка." aria-label="Справка">i</button></h2>
+        <div id="yearBody"></div>
       </div>
 
       <div data-card="trend" class="card">
@@ -2355,8 +2370,60 @@ function modeKeys(mode){
   if(mode==="range") return monthRange(document.getElementById("mainRangeStart").value, document.getElementById("mainRangeEnd").value);
   return [mainMonthEl.value];
 }
+// ---------- итоги года ----------
+// Месяцы года, которые идут в итоги. Последние месяцы, где внесены не все суммы, ждут: иначе год покажется дешевле.
+// Старые пробелы (до последнего полного месяца) не мешают — услуги тогда могло ещё не быть.
+function yearKeys(y){
+  var full = monthKeys().filter(function(k){ return allPaymentsFilled(data.monthly[k]); }), last = full[full.length-1];
+  return monthKeys().filter(function(k){ return yearOf(k)===y && hasAnyPayment(data.monthly[k]) && !inConflict(k) && (!last || k<=last); });
+}
+function monthsText(ms){   // ["01",…] → «январь–ноябрь»
+  var n = ms.map(Number), low = function(i){ return MONTH_FULL[i-1].toLowerCase(); };
+  if(n.length===1) return low(n[0]);
+  return n[n.length-1]-n[0]===n.length-1 ? low(n[0])+"–"+low(n[n.length-1]) : n.length+" мес.";
+}
+function renderYear(){
+  var y = mainYearEl.value, py = String(+y-1), box = document.getElementById("yearBody");
+  document.getElementById("yearTitle").textContent = "Итоги "+y;
+  var all = yearKeys(y), prevAll = yearKeys(py);
+  var wait = monthKeys().filter(function(k){ return yearOf(k)===y && k<todayMonthKey() && hasMonthData(data.monthly[k]) && all.indexOf(k)<0; }).map(function(k){ return k.slice(5); });
+  var waitHtml = wait.length ? '<div class="hint" style="margin-top:6px">Не учтено: '+monthsText(wait)+' — внесены не все суммы</div>' : "";
+  if(!all.length){ box.innerHTML = '<div class="hint">За '+y+' данных пока нет</div>'+waitHtml; return; }
+  var keys = all.filter(function(k){ return prevAll.indexOf(py+k.slice(4))>=0; }), cmp = keys.length>0;
+  if(!cmp) keys = all;
+  var pkeys = cmp ? keys.map(function(k){ return py+k.slice(4); }) : [];
+  var N = function(v){ return Math.round(v).toLocaleString("ru-RU"); }, D = function(v){ return v ? (v>0 ? "+" : "−")+N(Math.abs(v)) : "0"; };
+  var sumF = function(ks, f){ return ks.reduce(function(a,k){ return a+(+data.monthly[k][f]||0); }, 0); };
+  var sumX = function(ks){ return ks.reduce(function(a,k){ return a+extraForMonth(k); }, 0); };
+  var gaps = [];
+  var row = function(name, a, b, o){   // a — этот год, b — прошлый
+    o = o || {}; var d = Math.round(a)-Math.round(b);
+    return '<tr'+(o.sum ? ' class="sum"' : '')+'><td>'+name+(o.q||"")+'</td>'+(cmp ? '<td class="was">'+N(b)+'</td>' : '')+'<td class="now">'+N(a)+'</td>'+
+      (cmp ? '<td class="df'+(o.gap || !d ? "" : d>0 ? " up" : " down")+'">'+(o.gap ? "—" : D(d))+'</td>' : '')+'</tr>';
+  };
+  var rows = [["Газ","gasPayment","gasReading","м³"],["Доставка газа","deliveryPayment"],["Свет","elPayment","elReading","кВт·ч"],["Вода","waterPayment","waterReading","м³"],["Квартплата","rent"]].map(function(x){
+    var miss = function(ks){ return ks.filter(function(k){ return !fieldFilled(data.monthly[k], x[1]); }).length; };
+    var mn = miss(keys), mp = miss(pkeys), q = "";
+    if(mp) gaps.push(x[0]+" — "+mp+" мес. "+py); if(mn) gaps.push(x[0]+" — "+mn+" мес. "+y);
+    if(x[2]){
+      var has = function(ks){ return ks.filter(function(k){ return consumption(k, x[2])!=null; }).length; };
+      var c = sumConsumptionForKeys(keys, x[2]), c0 = cmp ? sumConsumptionForKeys(pkeys, x[2]) : null;
+      if(c!=null){ var dq = c0!=null && has(keys)===has(pkeys) ? Math.round(c)-Math.round(c0) : null; q = '<div class="q">'+N(c)+" "+x[3]+(dq ? " · "+D(dq) : "")+'</div>'; }
+    }
+    return row(x[0], sumF(keys, x[1]), sumF(pkeys, x[1]), {q:q, gap:cmp && mn!==mp});
+  }).join("");
+  var t = function(ks){ return ks.reduce(function(a,k){ return a+monthTotal(data.monthly[k]); }, 0); };
+  var gap = cmp && gaps.length>0, top = all.slice().sort(function(a,b){ return monthTotal(data.monthly[b])-monthTotal(data.monthly[a]); })[0];
+  box.innerHTML = '<div class="card-sub svc-sub">'+(cmp ? "Сравнение с "+py+" · " : "")+monthsText(keys.map(function(k){ return k.slice(5); }))+'</div>'+
+    '<table class="yt"><tr><th></th>'+(cmp ? '<th>'+py+'</th>' : '')+'<th>'+(cmp ? y : "грн")+'</th>'+(cmp ? '<th>±</th>' : '')+'</tr>'+rows+
+    row("Коммуналка", t(keys), t(pkeys), {sum:1, gap:gap})+row("Доп. расходы", sumX(keys), sumX(pkeys))+row("Всего", t(keys)+sumX(keys), t(pkeys)+sumX(pkeys), {sum:1, gap:gap})+'</table>'+
+    '<div class="yl"><span>В среднем, месяц</span><b>'+fmt(Math.round(t(all)/all.length))+'</b></div>'+
+    '<div class="yl"><span>Самый дорогой</span><b>'+MONTH_FULL[monthNum(top)-1]+" · "+fmt(Math.round(monthTotal(data.monthly[top])))+'</b></div>'+
+    (gaps.length ? '<div class="hint">Нет сумм: '+gaps.join("; ")+'</div>' : '')+waitHtml;
+}
 function renderMain(){
   renderReminders();
+  renderYear();
   document.getElementById("emptyHint").style.display = (Object.keys(data.monthly).length===0 && data.extra.length===0) ? "" : "none";
   updateBackToTodayBtn();
   var mKey = mainMonthEl.value;
@@ -3463,7 +3530,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "4.9";
+var APP_VERSION = "5.0";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3759,13 +3826,17 @@ var FONT_SIZES = [["0.95","A−"],["1","A"],["1.05","A+"],["1.1","A+2"],["1.15",
 var FONT_OLD = {"1.07":"1.05","1.14":"1.1","1.21":"1.15"};   // ступени версии 3.4
 var HEAD_SIZES = [["0.9","Мелкие"],["1","Обычные"],["1.133","Средние"],["1.267","Крупные"],["1.4","Очень крупные"]];
 function nearestSize(list, v){ var x = parseFloat(v)||1, best = list[0][0], bd = 9; list.forEach(function(o){ var d = Math.abs(parseFloat(o[0])-x); if(d < bd - 1e-9){ bd = d; best = o[0]; } }); return best; }
-var CARD_LIST = [["reminders","Напоминания"],["period","Период"],["kpi","Показатели"],["services","Услуги"],
+var CARD_LIST = [["reminders","Напоминания"],["period","Период"],["kpi","Показатели"],["services","Услуги"],["year","Итоги года"],
   ["trend","Динамика"],["structure","Структура"],["extra","Доп. расходы"]];
 function cardHidden(k){ var v = prefs.cards[k]; return v===undefined ? k==="structure" : v===false; }   // «Структура» по умолчанию скрыта: доли — в «Услугах»
 function cardOrderList(){
   var saved = Array.isArray(prefs.cardOrder) ? prefs.cardOrder : [], out = [];
   saved.forEach(function(k){ if(CARD_LIST.some(function(c){return c[0]===k;}) && out.indexOf(k)<0) out.push(k); });
-  CARD_LIST.forEach(function(c){ if(out.indexOf(c[0])<0) out.push(c[0]); });
+  CARD_LIST.forEach(function(c, i){   // новая карточка встаёт после своей соседки, а не в конец сохранённого порядка
+    if(out.indexOf(c[0])>=0) return;
+    var at = i && saved.length ? out.indexOf(CARD_LIST[i-1][0]) : -1;
+    if(at>=0) out.splice(at+1, 0, c[0]); else out.push(c[0]);
+  });
   return out;
 }
 function applyCardOrder(){
@@ -4027,7 +4098,7 @@ function unfoldCard(card){
 }
 function initFoldCards(){
   var foldN = 0;
-  document.querySelectorAll("#tab-ref > .card").forEach(function(card){
+  document.querySelectorAll("#tab-ref > .card, #yearCard").forEach(function(card){
     var fk = card.getAttribute("data-fold"), i = fk || foldN++;   // у карточек с data-fold своё имя, номера остальных прежние
     if(card.querySelector("#backupExportBtn")) return;       // резервная копия не сворачивается
     var head = card.querySelector(".form-title-row") || card.querySelector("h2");
@@ -4041,6 +4112,7 @@ function initFoldCards(){
       var f = card.classList.toggle("folded");
       if(f) prefs.fold[i] = true; else if(fk) prefs.fold[i] = false; else delete prefs.fold[i];
       savePrefs();
+      if(card.id==="yearCard") layoutMain();
     });
   });
 }
