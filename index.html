@@ -703,6 +703,8 @@
   .yt .q{font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted);margin-top:2px;}
   .yl{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--pline);padding:8px 0;font-size:calc(15px * var(--fs));color:var(--ink);}
   .yl b{text-align:right;}
+  .yy{border-top:1px solid var(--pline);padding-top:8px;} #yearBody .hint{margin-bottom:10px;} .yy h3{margin:0 0 8px;font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted);}
+  .yy .bl-fill{background:var(--primary);opacity:.55;} .yy .cur .bl-fill{opacity:1;} .yy .cur .yn{font-weight:700;} .yy small{font-size:calc(13px * var(--fs));color:var(--muted);font-weight:600;}
   /* журнал синхронизации */
   .sl-e{padding:10px 0;border-bottom:1px solid var(--pline);} .sl-e:last-child{border-bottom:0;}
   .sl-t{font-size:calc(13px * var(--fs));color:var(--muted);}
@@ -1234,6 +1236,9 @@
       <h3>Вид и настройки</h3>
       <div class="set-sec">Карточки на Главной</div>
       <div id="cardToggles"></div>
+      <div class="set-sec" data-tip="Что показывать в карточке «Итоги года». «Доп. расходы» — строки «Доп. расходы» и «Всего». «Прошлые годы» — коммуналка за каждый год внизу карточки.">Итоги года</div>
+      <label class="set-row"><span>Доп. расходы</span><input type="checkbox" id="yearExtraChk"></label>
+      <label class="set-row"><span>Прошлые годы</span><input type="checkbox" id="yearListChk"></label>
       <div class="set-sec" data-tip="Тап по месяцу на диаграмме показывает этот месяц в «Услугах» и «Структуре».">Динамика</div>
       <label class="set-row"><span>Тап меняет месяц</span><input type="checkbox" id="trendPickChk"></label>
       <div class="set-sec">Тема</div>
@@ -1258,7 +1263,7 @@
       <select class="set-inp" id="fitSel"><option value="auto">Авто (только уменьшать)</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.2">120%</option></select>
       <div class="hint" id="fitDiag"></div>
       <div class="set-sec" data-tip="Через сколько плашка закроется сама. Шаги отмены остаются в шапке ↶ до закрытия приложения.">Плашка «Отменить»</div>
-      <select class="set-inp" id="undoSecSel"><option value="0">Не закрывать</option><option value="10">10 секунд</option><option value="30">30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select>
+      <select class="set-inp" id="undoSecSel"><option value="0">Не закрывать</option><option value="10">10 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select>
       <div class="set-sec" data-tip="Пароль или PIN при открытии приложения. Это защита экрана от посторонних, данные в браузере при этом не шифруются.">Защита входом</div>
       <div id="lockOff">
         <button class="btn-secondary" id="lockEnableBtn" style="width:100%;text-align:center">🔒 Включить защиту паролем</button>
@@ -2450,12 +2455,28 @@ function renderYear(){
   }).join("");
   var t = function(ks){ return ks.reduce(function(a,k){ return a+monthTotal(data.monthly[k]); }, 0); };
   var gap = cmp && gaps.length>0, top = all.slice().sort(function(a,b){ return monthTotal(data.monthly[b])-monthTotal(data.monthly[a]); })[0];
+  var withX = prefs.yearExtra!==false;
   box.innerHTML = '<div class="card-sub svc-sub">'+(cmp ? "Сравнение с "+py+" · " : "")+monthsText(keys.map(function(k){ return k.slice(5); }))+'</div>'+
     '<table class="yt"><tr><th></th>'+(cmp ? '<th>'+py+'</th>' : '')+'<th>'+(cmp ? y : "грн")+'</th>'+(cmp ? '<th>±</th>' : '')+'</tr>'+rows+
-    row("Коммуналка", t(keys), t(pkeys), {sum:1, gap:gap})+row("Доп. расходы", sumX(keys), sumX(pkeys))+row("Всего", t(keys)+sumX(keys), t(pkeys)+sumX(pkeys), {sum:1, gap:gap})+'</table>'+
+    row("Коммуналка", t(keys), t(pkeys), {sum:1, gap:gap})+(withX ? row("Доп. расходы", sumX(keys), sumX(pkeys))+row("Всего", t(keys)+sumX(keys), t(pkeys)+sumX(pkeys), {sum:1, gap:gap}) : "")+'</table>'+
     '<div class="yl"><span>В среднем, месяц</span><b>'+fmt(Math.round(t(all)/all.length))+'</b></div>'+
     '<div class="yl"><span>Самый дорогой</span><b>'+MONTH_FULL[monthNum(top)-1]+" · "+fmt(Math.round(monthTotal(data.monthly[top])))+'</b></div>'+
-    (gaps.length ? '<div class="hint">Нет сумм: '+gaps.join("; ")+'</div>' : '')+waitHtml;
+    (gaps.length ? '<div class="hint">Нет сумм: '+gaps.join("; ")+'</div>' : '')+waitHtml+(prefs.yearList!==false ? allYearsHtml(y) : "");
+}
+// Коммуналка за каждый год с данными. Короткий год подписан: «11 мес.» — внесены не все месяцы, «неполный» — есть месяцы без части сумм.
+function allYearsHtml(y){
+  var ys = {}; monthKeys().forEach(function(k){ ys[yearOf(k)] = 1; });
+  var l = Object.keys(ys).sort().map(function(v){
+    var ks = yearKeys(v), sum = ks.reduce(function(a,k){ return a+monthTotal(data.monthly[k]); }, 0);
+    return {y:v, n:ks.length, sum:sum, gap:ks.some(function(k){ return !allPaymentsFilled(data.monthly[k]); })};
+  }).filter(function(o){ return o.n; });
+  if(l.length<2) return "";
+  var max = Math.max.apply(null, l.map(function(o){ return o.sum; }))||1;
+  return '<div class="yy bar-list"><h3>Коммуналка по годам</h3>'+l.map(function(o){
+    var note = [o.n<12 ? o.n+" мес." : "", o.gap ? "неполный" : ""].filter(Boolean).join(", ");
+    return '<div class="bar-item'+(o.y===y ? " cur" : "")+'"><div class="bl-top"><span class="yn">'+o.y+(note ? ' <small>'+note+'</small>' : "")+'</span><span class="bl-right"><span class="bl-qty">'+Math.round(o.sum/o.n).toLocaleString("ru-RU")+' в мес.</span><span class="bl-cost">'+fmt(Math.round(o.sum))+'</span></span></div>'+
+      '<div class="bl-track"><div class="bl-fill" style="width:'+Math.round(o.sum/max*100)+'%"></div></div></div>';
+  }).join("")+'</div>';
 }
 function renderMain(){
   renderReminders();
@@ -3557,7 +3578,7 @@ function renderRefTab(){
 var LAST_BACKUP_KEY = "utilityTrackerLastBackup_v1";
 var LAST_IMPORT_KEY = "utilityTrackerLastImport_v1";
 var PRE_IMPORT_KEY = "utilityTrackerPreImport_v1";
-var APP_VERSION = "5.1";
+var APP_VERSION = "5.2";
 function fmtDateTime(iso){
   if(!iso) return "—";
   var d = new Date(iso);
@@ -3991,6 +4012,10 @@ function renderSettings(){
     });
   });
   if(window.__renderLockSettings) window.__renderLockSettings();
+  [["yearExtraChk","yearExtra"],["yearListChk","yearList"]].forEach(function(x){
+    var c = document.getElementById(x[0]); c.checked = prefs[x[1]]!==false;
+    c.onchange = function(){ prefs[x[1]] = c.checked; savePrefs(); renderYear(); layoutMain(); };
+  });
   var tp = document.getElementById("trendPickChk");
   tp.checked = prefs.trendPick!==false;
   tp.onchange = function(){ prefs.trendPick = tp.checked; savePrefs(); renderTrendChart(); };
