@@ -35,8 +35,8 @@ ok(await p.evaluate(()=>!JSON.stringify(JSON.parse(localStorage.getItem('utility
 await p.setInputFiles('#backupImportInput',{name:'old.json',mimeType:'application/json',buffer:Buffer.from(BK)});await p.waitForTimeout(500);
 ok((await status(p)).startsWith('Данные восстановлены'),'старый файл без пометки восстанавливается');
 // меню: одна кнопка экспорта
-ok(await p.evaluate(()=>[...document.querySelectorAll('button,label')].filter(x=>/резервную копию|Сохранить как|Отправить/i.test(x.textContent)).length===1),'в настройках одна кнопка экспорта копии');
-ok(await p.evaluate(()=>document.getElementById('backupExportBtn').textContent==='Скачать резервную копию (.json)'),'название кнопки прежнее');
+ok(await p.evaluate(()=>[...document.querySelectorAll('button,label')].filter(x=>/Скачать копию|Сохранить как|Отправить/i.test(x.textContent)).length===1),'в настройках одна кнопка экспорта копии');
+ok(await p.evaluate(()=>document.getElementById('backupExportBtn').textContent==='Скачать копию'),'название кнопки «Скачать копию»');
 
 console.log('=== 2. отмена в окне');
 p=await open(`window.showSaveFilePicker=async()=>{const e=new Error('x');e.name='AbortError';throw e};`);

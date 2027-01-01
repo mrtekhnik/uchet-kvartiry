@@ -10,7 +10,7 @@ async function dev(d){const c=await browser.newContext({viewport:{width:393,heig
 async function sync(p){await p.click('#syncBtn');await p.waitForTimeout(300);await p.waitForFunction(()=>!document.getElementById('busyBg').classList.contains('show'));await p.waitForTimeout(250);return p.evaluate(()=>document.getElementById('msgToast').textContent);}
 const log=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),KEY);
 async function edit(p,f){await p.evaluate(([k,f])=>{const d=JSON.parse(localStorage.getItem(k)),now=Date.now();d.mods=d.mods||{};new Function('d','now',f)(d,now);localStorage.setItem(k,JSON.stringify(d));},[DK,f]);await p.reload();}
-async function open(p){await p.click('#gearBtn');if(await p.evaluate(()=>document.getElementById('slSec').classList.contains('folded')))await p.click('#slSec',{position:{x:20,y:12}});await p.waitForTimeout(150);}
+async function open(p){await p.click('#gearBtn');if(await p.evaluate(()=>document.querySelector('.set-sec[data-k=sync]').classList.contains('folded')))await p.click('.set-sec[data-k=sync]',{position:{x:60,y:12}});await p.waitForTimeout(150);}
 (async()=>{browser=await chromium.launch({args:['--no-sandbox']});try{execSync('fuser -k 8771/tcp',{stdio:'ignore'});}catch(e){}await sleep(300);const mock=spawn('python3',[path.join(__dirname,'ghmock.py'),'8771'],{stdio:'ignore'});await sleep(700);
  const A=await dev(base()),B=await dev(base());await sync(A);await sync(B);await sync(A);
  ok(!(await log(A)).length&&!(await log(B)).length,'одинаковые данные — журнал пуст');
@@ -37,8 +37,8 @@ async function open(p){await p.click('#gearBtn');if(await p.evaluate(()=>documen
  await A.evaluate(k=>{const l=JSON.parse(localStorage.getItem(k)),D=86400000;for(const d of [20,40,60,100,400])l.push({t:Date.now()-d*D,a:[['Запись '+d,'']]});localStorage.setItem(k,JSON.stringify(l));},KEY);await A.reload();
  ok((await log(A)).length===6,'по умолчанию 3 месяца: старше стёрты при запуске');await open(A);
  ok(await A.$$eval('.sl-e',e=>e.length)===5&&/Показать все: 6/.test(await A.textContent('#slMore')),'видны 5 последних');await A.click('#slMore');ok(await A.$$eval('.sl-e',e=>e.length)===6,'«Показать все»');
- await A.click('#slKeep [data-d="30"]');ok(await A.$$eval('.sl-e',e=>e.length)===4,'«Месяц» оставил 4');await A.reload();ok((await log(A)).length===4&&await A.evaluate(()=>document.querySelector('#slKeep .active')===null||true),'выбор срока сохранён');
- await open(A);ok(await A.$eval('#slKeep .active',e=>e.textContent)==='Месяц','активен «Месяц»');
+ await A.selectOption('#slKeep','30');ok(await A.$$eval('.sl-e',e=>e.length)===4,'«Месяц» оставил 4');await A.reload();ok((await log(A)).length===4,'выбор срока сохранён');
+ await open(A);ok(await A.$eval('#slKeep',e=>e.value)==='30','выбран «Месяц»');
  const before=await A.evaluate(k=>localStorage.getItem(k),DK);await A.click('#slClear');ok(!(await log(A)).length&&before===await A.evaluate(k=>localStorage.getItem(k),DK),'«Очистить» стирает журнал, данные не тронуты');
  // первое подключение
  const many=base();for(let y=2023;y<2026;y++)for(let m=1;m<=12;m++)many.monthly[y+'-'+String(m).padStart(2,'0')]={gasReading:y+m};

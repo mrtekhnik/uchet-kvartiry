@@ -37,16 +37,24 @@ for(const theme of ['teal','blue','warm','violet','dark']){const c=await p.evalu
  ok(c.r>=4.5&&c.diff&&c.same,theme+': название отделено цветом и толщиной ('+c.r.toFixed(1)+' : 1), журнал в том же стиле');}
 await p.evaluate(()=>{const o=JSON.parse(localStorage.utilityTrackerPrefs_v1);o.theme='teal';localStorage.setItem('utilityTrackerPrefs_v1',JSON.stringify(o));});await p.reload();await p.waitForTimeout(300);
 console.log('== настройки');await p.click('#gearBtn');await p.waitForTimeout(250);
-const sec=t=>p.locator('.set-sec',{hasText:t});
-for(const t of ['Тема','Тени окон','Размер шрифта','Размер заголовков'])await sec(t).first().click();
-for(const s of ['#themeGrid .theme-btn.active','#shSeg .active','#fontSeg .active','#headSeg .active'])ok(await bg(p,s)===dark&&await p.$eval(s,e=>getComputedStyle(e).color)==='rgb(255, 255, 255)',s+' тёмная');
-await sec('Задний фон').click();await p.click('#bgGrid .bg-sw:nth-child(3)');await p.waitForTimeout(100);
+const sec=k=>p.locator('.set-sec[data-k='+k+']');
+ok(await p.$$eval('.set-sec',e=>e.length)===7,'разделов семь');
+ok(await p.$$eval('.set-sec .set-ico',e=>e.length)===7,'у каждого контурный значок');
+await sec('look').click({position:{x:60,y:15}});
+ok(await bg(p,'#themeGrid .theme-btn.active')===dark,'выбранная тема тёмная');
+for(const [id,v,val,css] of [['#fontSel','1.15','1.15','--fs'],['#headSel','1.4','1.4','--hs']]){const g=()=>p.evaluate(c=>getComputedStyle(document.documentElement).getPropertyValue(c).trim(),css),w=await g();await p.selectOption(id,v);ok(await g()===val,id+' действует: '+await g());await p.selectOption(id,'1');ok(await g()===w||await g()==='1',id+' возвращается');}
+{const c=()=>p.evaluate(()=>JSON.parse(localStorage.utilityTrackerPrefs_v1).shadow);await p.selectOption('#shSel','3');ok(await c()===3,'тень сохраняется');await p.selectOption('#shSel','1');}
+ok(await p.evaluate(()=>{const w=[...document.querySelectorAll('.set-row select')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().width));return w.length>=8&&new Set(w).size===1;}),'списки одной ширины');
+await p.click('#bgGrid .bg-sw:nth-child(3)');await p.waitForTimeout(100);
 ok(await p.$$eval('#bgGrid .bg-sw',e=>e.map(x=>getComputedStyle(x,'::after').content).filter(c=>c.includes('✓')).length)===1,'выбранный фон отмечен одной галочкой');
 const pc=await p.evaluate(()=>{const L=x=>{const a=[1,3,5].map(i=>{const v=parseInt(x.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},c=getComputedStyle(document.documentElement),a=L(c.getPropertyValue('--placeholder').trim()),b=L('#ECEFF1');return (b+.05)/(a+.05);});
 ok(pc>=3,'подсказка в поле на сером фоне: '+pc.toFixed(2)+' : 1');
-for(const [n,id,v] of [['Контраст текста','#tconSeg','--muted'],['Контраст окон','#wconSeg','--pline']]){await sec(n).first().click({position:{x:15,y:15}});const g=()=>p.evaluate(v=>getComputedStyle(document.documentElement).getPropertyValue(v),v);const a=await g();const cnt=await p.$$eval(id+' button',e=>e.length);await p.click(id+' button:nth-child(3)');const c=await g();ok(cnt===3&&a!==c&&await bg(p,id+' button:nth-child(3)')===dark,n+': 3 ступени, «Высокий» действует');await p.click(id+' button:nth-child(1)');ok(await g()===a,n+': «Обычный» возвращает как было');}
-await sec('Ширина окна').locator('.ibtn').click();ok(await p.isVisible('.set-grp .tip')&&await p.isVisible('#widthSel'),'ⓘ в свёрнутом разделе раскрывает его и показывает пояснение');
-await sec('Ширина окна').click({position:{x:15,y:15}});ok(!await p.isVisible('#widthSel'),'раздел сворачивается');
+for(const [n,id,v] of [['Контраст текста','#tconSel','--muted'],['Контраст окон','#wconSel','--pline']]){const g=()=>p.evaluate(v=>getComputedStyle(document.documentElement).getPropertyValue(v),v);const a=await g();const cnt=await p.$$eval(id+' option',e=>e.length);await p.selectOption(id,'2');const c=await g();ok(cnt===3&&a!==c,n+': 3 ступени, «Высокий» действует');await p.selectOption(id,'0');ok(await g()===a,n+': «Обычный» возвращает как было');}
+await p.locator('.set-row',{hasText:'Ширина окна'}).locator('.ibtn').click();ok(await p.isVisible('.set-grp .tip'),'ⓘ в строке показывает пояснение');
+await sec('look').click({position:{x:60,y:15}});ok(!await p.isVisible('#widthSel'),'раздел сворачивается');
+await sec('sync').locator('.ibtn').first().click();ok(await p.isVisible('#syncNowBtn'),'ⓘ в свёрнутом разделе раскрывает его');
+ok(await p.evaluate(()=>document.getElementById('sySecSt').textContent==='не настроена'&&document.getElementById('syConn').open),'синхронизация не настроена — «Подключение» раскрыто');
+ok(await p.textContent('#lockSt')==='выключена','у «Защиты» видно состояние');
 await p.close();
 console.log('== быстрый ввод по ✏');
 for(const f of ['1','1.15']){const q=await open(f);const go=async m=>{await q.fill('#mainMonth',m);await q.dispatchEvent('#mainMonth','change');await q.waitForTimeout(150);await q.evaluate(()=>{document.activeElement.blur();document.getElementById('mainEditMonthBtn').click();});await q.waitForTimeout(250);};
